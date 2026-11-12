@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>   
+<databaseChangeLog
+   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xmlns:pro="http://www.liquibase.org/xml/ns/pro"
+   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd
+      http://www.liquibase.org/xml/ns/pro 
+      http://www.liquibase.org/xml/ns/pro/liquibase-pro-4.1.xsd"
+      logicalFilePath="homework-2">  
+    
+    <changeSet id="homework-2-create-table-user-credentials" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/01.create-table-user-credentials.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-table-app-user" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/02.create-table-app-user.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-table-subscription" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/03.create-table-subscription.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-table-user-subscription" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/04.create-table-user-subcription.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-table-room" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/05.create-table-room.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-table-booking" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/06.create-table-booking.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+</databaseChangeLog>
