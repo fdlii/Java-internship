@@ -33,4 +33,24 @@
         <sqlFile encoding="utf8" path="./sql/06.create-table-booking.sql" relativeToChangelogFile="true"/>
     </changeSet>
 
+    <changeSet id="homework-2-create-index-table-app_user-column-credentials_id" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/07.create-index-table-app_user-column-credentials_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-index-table-booking-column-user_id" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/08.create-index-table-booking-column-user_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-index-table-booking-column-room_id" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/09.create-index-table-booking-column-room_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-index-table-user_subscription-column-user_id" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/10.create-index-table-user_subscription-column-user_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-create-index-table-user_subscription-column-subscription_id" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/11.create-index-table-user_subscription-column-subscription_id.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
 </databaseChangeLog>

@@ -1,0 +1,1 @@
+CREATE INDEX idx_app_user_credentials_id ON app_user(credentials_id);
