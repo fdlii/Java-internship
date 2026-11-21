@@ -53,4 +53,28 @@
         <sqlFile encoding="utf8" path="./sql/11.create-index-table-user_subscription-column-subscription_id.sql" relativeToChangelogFile="true"/>
     </changeSet>
 
+
+    <changeSet id="homework-2-alter-table-user-credentials" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/12.alter-table-user-credentials.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-alter-table-app-user" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/13.alter-table-app-user.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-alter-table-subscription" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/14.alter-table-subscription.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-alter-table-user_subscription" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/15.alter-table-user-subscription.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-alter-table-room" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/16.alter-table-room.sql" relativeToChangelogFile="true"/>
+    </changeSet>
+
+    <changeSet id="homework-2-alter-table-booking" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/17.alter-table-booking.sql" relativeToChangelogFile="true"/>
+    </changeSet>
 </databaseChangeLog>
