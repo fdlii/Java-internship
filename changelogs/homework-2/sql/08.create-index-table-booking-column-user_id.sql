@@ -1,0 +1,1 @@
+CREATE INDEX idx_booking_user_id ON booking(user_id);
