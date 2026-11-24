@@ -1,0 +1,1 @@
+CREATE INDEX idx_user_subscription_user_id ON user_subscription(user_id);
