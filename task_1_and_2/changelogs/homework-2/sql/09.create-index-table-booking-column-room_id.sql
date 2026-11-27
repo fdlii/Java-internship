@@ -1,1 +1,0 @@
-CREATE INDEX idx_booking_room_id ON booking(room_id);
