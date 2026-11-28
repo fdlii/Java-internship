@@ -1,5 +1,7 @@
 package senla.internship.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import senla.internship.dto.request.RoomRequestDTO;
@@ -11,18 +13,22 @@ import java.util.List;
 
 @Controller
 public class RoomController {
+    private final ObjectMapper objectMapper;
     private final IRoomService roomService;
 
     @Autowired
-    public RoomController(IRoomService roomService) {
+    public RoomController(ObjectMapper objectMapper, IRoomService roomService) {
+        this.objectMapper = objectMapper;
         this.roomService = roomService;
     }
 
-    public RoomResponseDTO findRoomById(long id) {
+    public String findRoomById(long id) {
         try {
-            return roomService.findRoomById(id);
+            return objectMapper.writeValueAsString(roomService.findRoomById(id));
         } catch (EntityNotFoundException e) {
             System.out.println(e.getMessage());
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
         return null;
     }

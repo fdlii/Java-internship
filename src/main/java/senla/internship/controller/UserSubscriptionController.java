@@ -1,5 +1,7 @@
 package senla.internship.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import senla.internship.dto.request.CreateUserSubscriptionRequestDTO;
@@ -12,18 +14,22 @@ import java.util.List;
 
 @Controller
 public class UserSubscriptionController {
+    private final ObjectMapper objectMapper;
     private final IUserSubscriptionService userSubscriptionService;
 
     @Autowired
-    public UserSubscriptionController(IUserSubscriptionService userSubscriptionService) {
+    public UserSubscriptionController(ObjectMapper objectMapper, IUserSubscriptionService userSubscriptionService) {
+        this.objectMapper = objectMapper;
         this.userSubscriptionService = userSubscriptionService;
     }
 
-    public UserSubscriptionResponseDTO findUserSubscriptionById(long id) {
+    public String findUserSubscriptionById(long id) {
         try {
-            return userSubscriptionService.findUserSubscriptionById(id);
+            return objectMapper.writeValueAsString(userSubscriptionService.findUserSubscriptionById(id));
         } catch (EntityNotFoundException e) {
             System.out.println(e.getMessage());
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
         return null;
     }
