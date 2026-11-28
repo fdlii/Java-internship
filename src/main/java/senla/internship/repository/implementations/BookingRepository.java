@@ -27,7 +27,10 @@ public class BookingRepository implements IBookingRepository {
 
     @Override
     public List<Booking> findAllBookings() {
-        return bookingDB.values().stream().toList();
+        return bookingDB.values()
+                .stream()
+                .filter(b -> b.getDeletedAt() == null)
+                .toList();
     }
 
     @Override

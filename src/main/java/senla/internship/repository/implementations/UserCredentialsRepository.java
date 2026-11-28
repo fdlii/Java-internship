@@ -27,7 +27,10 @@ public class UserCredentialsRepository implements IUserCredentialsRepository {
 
     @Override
     public List<UserCredentials> findAllUserCredentials() {
-        return userCredentialsDB.values().stream().toList();
+        return userCredentialsDB.values()
+                .stream()
+                .filter(uc -> uc.getDeletedAt() == null)
+                .toList();
     }
 
     @Override

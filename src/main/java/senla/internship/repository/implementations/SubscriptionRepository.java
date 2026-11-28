@@ -27,7 +27,10 @@ public class SubscriptionRepository implements ISubscriptionRepository {
 
     @Override
     public List<Subscription> findAllSubscriptions() {
-        return subscriptionDB.values().stream().toList();
+        return subscriptionDB.values()
+                .stream()
+                .filter(s -> s.getDeletedAt() == null)
+                .toList();
     }
 
     @Override

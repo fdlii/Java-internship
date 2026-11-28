@@ -23,7 +23,10 @@ public class AppUserRepository implements IAppUserRepository {
 
     @Override
     public List<AppUser> findAllAppUsers() {
-        return appUserDB.values().stream().toList();
+        return appUserDB.values()
+                .stream()
+                .filter(u -> u.getDeletedAt() == null)
+                .toList();
     }
 
     @Override

@@ -27,7 +27,10 @@ public class UserSubscriptionRepository implements IUserSubscriptionRepository {
 
     @Override
     public List<UserSubscription> findAllUserSubscriptions() {
-        return userSubscriptionDB.values().stream().toList();
+        return userSubscriptionDB.values()
+                .stream()
+                .filter(us -> us.getDeletedAt() == null)
+                .toList();
     }
 
     @Override

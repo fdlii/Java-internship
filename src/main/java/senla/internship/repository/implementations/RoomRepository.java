@@ -23,7 +23,10 @@ public class RoomRepository implements IRoomRepository {
 
     @Override
     public List<Room> findAllRooms() {
-        return roomDB.values().stream().toList();
+        return roomDB.values()
+                .stream()
+                .filter(r -> r.getDeletedAt() == null)
+                .toList();
     }
 
     @Override
