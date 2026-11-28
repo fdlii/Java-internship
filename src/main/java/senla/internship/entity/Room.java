@@ -20,7 +20,7 @@ public class Room {
     private short bufferMinutes;
     private LocalTime opensAt;
     private LocalTime closesAt;
-    private String type;
+    private RoomType type;
     private double hoursSeatCost;
     private List<String> equipment;
     private ZonedDateTime createdAt;

@@ -1,5 +1,6 @@
 package senla.internship.repository.implementations;
 
+import org.springframework.stereotype.Repository;
 import senla.internship.entity.Room;
 import senla.internship.repository.interfaces.IRoomRepository;
 
@@ -9,16 +10,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Repository
 public class RoomRepository implements IRoomRepository {
     private static Map<Long, Room> roomDB = new HashMap<>();
     private static AtomicLong counter = new AtomicLong(0);
 
     @Override
     public Room findRoomById(long id) {
-        if (roomDB.get(id).getDeletedAt() != null) {
+        Room room = roomDB.get(id);
+        if (room == null || room.getDeletedAt() != null) {
             return null;
         }
-        return roomDB.get(id);
+        return room;
     }
 
     @Override
@@ -31,9 +34,10 @@ public class RoomRepository implements IRoomRepository {
 
     @Override
     public long createRoom(Room room) {
-        room.setId(counter.getAndIncrement());
-        roomDB.put(counter.get(), room);
-        return counter.get();
+        long id = counter.getAndIncrement();
+        room.setId(id);
+        roomDB.put(id, room);
+        return id;
     }
 
     @Override

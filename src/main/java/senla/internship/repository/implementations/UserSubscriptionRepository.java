@@ -19,10 +19,11 @@ public class UserSubscriptionRepository implements IUserSubscriptionRepository {
 
     @Override
     public UserSubscription findUserSubscriptionById(long id) {
-        if (userSubscriptionDB.get(id).getDeletedAt() != null) {
+        UserSubscription userSubscription = userSubscriptionDB.get(id);
+        if (userSubscription == null || userSubscription.getDeletedAt() != null) {
             return null;
         }
-        return userSubscriptionDB.get(id);
+        return userSubscription;
     }
 
     @Override

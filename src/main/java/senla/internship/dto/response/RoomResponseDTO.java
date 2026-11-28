@@ -1,6 +1,7 @@
 package senla.internship.dto.response;
 
 import lombok.*;
+import senla.internship.entity.RoomType;
 
 import java.time.LocalTime;
 import java.util.List;
@@ -19,7 +20,7 @@ public class RoomResponseDTO {
     private short bufferMinutes;
     private LocalTime opensAt;
     private LocalTime closesAt;
-    private String type;
+    private RoomType type;
     private double hoursSeatCost;
     private List<String> equipment;
 }

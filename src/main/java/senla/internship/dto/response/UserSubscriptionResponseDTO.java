@@ -16,4 +16,5 @@ public class UserSubscriptionResponseDTO {
     private ZonedDateTime startsAt;
     private ZonedDateTime expiresAt;
     private double finalCost;
+    private double finalDiscount;
 }

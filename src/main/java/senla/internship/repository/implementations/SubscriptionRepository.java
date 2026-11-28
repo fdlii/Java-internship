@@ -19,10 +19,11 @@ public class SubscriptionRepository implements ISubscriptionRepository {
 
     @Override
     public Subscription findSubscriptionById(long id) {
-        if (subscriptionDB.get(id).getDeletedAt() != null) {
+        Subscription subscription = subscriptionDB.get(id);
+        if (subscription == null || subscription.getDeletedAt() != null) {
             return null;
         }
-        return subscriptionDB.get(id);
+        return subscription;
     }
 
     @Override

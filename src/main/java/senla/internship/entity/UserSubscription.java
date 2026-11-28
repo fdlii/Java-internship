@@ -16,6 +16,7 @@ public class UserSubscription {
     private ZonedDateTime startsAt;
     private ZonedDateTime expiresAt;
     private double finalCost;
+    private double finalDiscount;
     private ZonedDateTime createdAt;
     private ZonedDateTime updatedAt;
     private ZonedDateTime deletedAt;

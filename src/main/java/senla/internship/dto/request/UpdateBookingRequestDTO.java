@@ -1,6 +1,7 @@
 package senla.internship.dto.request;
 
 import lombok.*;
+import senla.internship.entity.BookingStatus;
 
 import java.time.ZonedDateTime;
 
@@ -9,12 +10,10 @@ import java.time.ZonedDateTime;
 @Getter
 @Setter
 @Builder
-public class BookingRequestDTO {
-    private long appUserId;
-    private long roomId;
+public class UpdateBookingRequestDTO {
     private ZonedDateTime startAt;
     private ZonedDateTime endAt;
-    private String status;
+    private BookingStatus status;
     private short capacity;
     private double finalCost;
 }

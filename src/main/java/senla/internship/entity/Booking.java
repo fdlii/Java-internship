@@ -15,7 +15,7 @@ public class Booking {
     private Room room;
     private ZonedDateTime startAt;
     private ZonedDateTime endAt;
-    private String status;
+    private BookingStatus status;
     private short capacity;
     private double finalCost;
     private ZonedDateTime createdAt;

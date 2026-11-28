@@ -19,10 +19,11 @@ public class UserCredentialsRepository implements IUserCredentialsRepository {
 
     @Override
     public UserCredentials findUserCredentialsById(long id) {
-        if (userCredentialsDB.get(id).getDeletedAt() != null) {
+        UserCredentials userCredentials = userCredentialsDB.get(id);
+        if (userCredentials == null || userCredentials.getDeletedAt() != null) {
             return null;
         }
-        return userCredentialsDB.get(id);
+        return userCredentials;
     }
 
     @Override
@@ -35,9 +36,10 @@ public class UserCredentialsRepository implements IUserCredentialsRepository {
 
     @Override
     public long createUserCredentials(UserCredentials userCredentials) {
-        userCredentials.setId(counter.getAndIncrement());
-        userCredentialsDB.put(counter.get(), userCredentials);
-        return counter.get();
+        long id = counter.getAndIncrement();
+        userCredentials.setId(id);
+        userCredentialsDB.put(id, userCredentials);
+        return id;
     }
 
     @Override

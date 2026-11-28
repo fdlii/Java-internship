@@ -1,5 +1,6 @@
 package senla.internship.repository.implementations;
 
+import org.springframework.stereotype.Repository;
 import senla.internship.entity.AppUser;
 import senla.internship.repository.interfaces.IAppUserRepository;
 
@@ -9,16 +10,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Repository
 public class AppUserRepository implements IAppUserRepository {
     private static Map<Long, AppUser> appUserDB = new HashMap<>();
     private static AtomicLong counter = new AtomicLong(0);
 
     @Override
     public AppUser findAppUserById(long id) {
-        if (appUserDB.get(id).getDeletedAt() != null) {
+        AppUser appUser = appUserDB.get(id);
+        if (appUser == null || appUser.getDeletedAt() != null) {
             return null;
         }
-        return appUserDB.get(id);
+        return appUser;
     }
 
     @Override
@@ -31,9 +34,10 @@ public class AppUserRepository implements IAppUserRepository {
 
     @Override
     public long createAppUser(AppUser appUser) {
-        appUser.setId(counter.getAndIncrement());
-        appUserDB.put(counter.get(), appUser);
-        return counter.get();
+        long id = counter.getAndIncrement();
+        appUser.setId(id);
+        appUserDB.put(id, appUser);
+        return id;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package senla.internship.dto.response;
 
 import lombok.*;
+import senla.internship.entity.BookingStatus;
 
 import java.time.ZonedDateTime;
 
@@ -15,7 +16,7 @@ public class BookingResponseDTO {
     private RoomResponseDTO roomResponseDTO;
     private ZonedDateTime startAt;
     private ZonedDateTime endAt;
-    private String status;
+    private BookingStatus status;
     private short capacity;
     private double finalCost;
 }

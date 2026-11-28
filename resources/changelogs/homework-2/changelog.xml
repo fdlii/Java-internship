@@ -77,4 +77,8 @@
     <changeSet id="homework-2-alter-table-booking" author="Nikita Gusev">
         <sqlFile encoding="utf8" path="./sql/17.alter-table-booking.sql" relativeToChangelogFile="true"/>
     </changeSet>
+
+    <changeSet id="homework-2-add-column-discount-in-user-subscription" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./sql/18.add-column-final-discount-in-user-subscription.sql" relativeToChangelogFile="true"/>
+    </changeSet>
 </databaseChangeLog>

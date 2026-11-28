@@ -19,10 +19,11 @@ public class BookingRepository implements IBookingRepository {
 
     @Override
     public Booking findBookingById(long id) {
-        if (bookingDB.get(id).getDeletedAt() != null) {
+        Booking booking = bookingDB.get(id);
+        if (booking == null || booking.getDeletedAt() != null) {
             return null;
         }
-        return bookingDB.get(id);
+        return booking;
     }
 
     @Override
