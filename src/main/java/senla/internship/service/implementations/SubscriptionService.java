@@ -24,7 +24,7 @@ public class SubscriptionService implements ISubscriptionService {
     }
 
     @Override
-    public SubscriptionResponseDTO findSubscriptionById(long id) {
+    public SubscriptionResponseDTO findSubscriptionById(long id) throws SubscriptionNotFoundException {
         Subscription subscription = subscriptionRepository.findSubscriptionById(id);
         if (subscription == null) {
             throw new SubscriptionNotFoundException(id);
@@ -51,7 +51,7 @@ public class SubscriptionService implements ISubscriptionService {
     }
 
     @Override
-    public long updateSubscription(long id, SubscriptionRequestDTO subscription) {
+    public long updateSubscription(long id, SubscriptionRequestDTO subscription) throws SubscriptionNotFoundException {
         Subscription entity = subscriptionRepository.findSubscriptionById(id);
         if (entity == null) {
             throw new SubscriptionNotFoundException(id);
@@ -64,7 +64,7 @@ public class SubscriptionService implements ISubscriptionService {
     }
 
     @Override
-    public long deleteSubscription(long id) {
+    public long deleteSubscription(long id) throws SubscriptionNotFoundException {
         Subscription entity = subscriptionRepository.findSubscriptionById(id);
         if (entity == null) {
             throw new SubscriptionNotFoundException(id);

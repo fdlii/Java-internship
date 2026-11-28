@@ -24,7 +24,7 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public RoomResponseDTO findRoomById(long id) {
+    public RoomResponseDTO findRoomById(long id) throws RoomNotFoundException {
         Room room = roomRepository.findRoomById(id);
         if (room == null) {
             throw new RoomNotFoundException(id);
@@ -58,7 +58,7 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public long updateRoom(long id, RoomRequestDTO room) {
+    public long updateRoom(long id, RoomRequestDTO room) throws RoomNotFoundException {
         Room entity = roomRepository.findRoomById(id);
         if (entity == null) {
             throw new RoomNotFoundException(id);
@@ -78,7 +78,7 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public long deleteRoom(long id) {
+    public long deleteRoom(long id) throws RoomNotFoundException {
         Room entity = roomRepository.findRoomById(id);
         if (entity == null) {
             throw new RoomNotFoundException(id);

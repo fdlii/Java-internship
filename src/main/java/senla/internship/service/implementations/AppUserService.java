@@ -31,7 +31,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
-    public AppUserResponseDTO findAppUserById(long id) {
+    public AppUserResponseDTO findAppUserById(long id) throws AppUserNotFoundException {
         AppUser appUser = appUserRepository.findAppUserById(id);
         if (appUser == null) {
             throw new AppUserNotFoundException(id);
@@ -48,7 +48,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
-    public long createAppUser(AppUserRequestDTO appUser) {
+    public long createAppUser(AppUserRequestDTO appUser) throws UserCredentialsNotFoundException {
         UserCredentials userCredentials = userCredentialsRepository.findUserCredentialsById(appUser.getUserCredentialsId());
         if (userCredentials == null) {
             throw new UserCredentialsNotFoundException(appUser.getUserCredentialsId());
@@ -66,7 +66,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
-    public long updateAppUser(long id, AppUserRequestDTO appUser) {
+    public long updateAppUser(long id, AppUserRequestDTO appUser) throws AppUserNotFoundException {
         AppUser entity = appUserRepository.findAppUserById(id);
         if (entity == null) {
             throw new AppUserNotFoundException(id);
@@ -81,7 +81,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
-    public long deleteAppUser(long id) {
+    public long deleteAppUser(long id) throws AppUserNotFoundException {
         AppUser entity = appUserRepository.findAppUserById(id);
         if (entity == null) {
             throw new AppUserNotFoundException(id);

@@ -39,7 +39,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public UserSubscriptionResponseDTO findUserSubscriptionById(long id) {
+    public UserSubscriptionResponseDTO findUserSubscriptionById(long id) throws UserSubscriptionNotFoundException {
         UserSubscription userSubscription = userSubscriptionRepository.findUserSubscriptionById(id);
         if (userSubscription == null) {
             throw new UserSubscriptionNotFoundException(id);
@@ -56,7 +56,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public long createUserSubscription(CreateUserSubscriptionRequestDTO userSubscription) {
+    public long createUserSubscription(CreateUserSubscriptionRequestDTO userSubscription) throws AppUserNotFoundException, SubscriptionNotFoundException {
         AppUser appUser = appUserRepository.findAppUserById(userSubscription.getAppUserId());
         if (appUser == null) {
             throw new AppUserNotFoundException(userSubscription.getAppUserId());
@@ -79,7 +79,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public long updateUserSubscription(long id, UpdateUserSubscriptionRequestDTO userSubscription) {
+    public long updateUserSubscription(long id, UpdateUserSubscriptionRequestDTO userSubscription) throws UserSubscriptionNotFoundException {
         UserSubscription entity = userSubscriptionRepository.findUserSubscriptionById(id);
         if (entity == null) {
             throw new UserSubscriptionNotFoundException(id);
@@ -93,7 +93,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public long deleteUserSubscription(long id) {
+    public long deleteUserSubscription(long id) throws UserSubscriptionNotFoundException {
         UserSubscription entity = userSubscriptionRepository.findUserSubscriptionById(id);
         if (entity == null) {
             throw new UserSubscriptionNotFoundException(id);

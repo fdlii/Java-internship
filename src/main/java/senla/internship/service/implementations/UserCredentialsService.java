@@ -25,7 +25,7 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
-    public UserCredentialsResponseDTO findUserCredentialsById(long id) {
+    public UserCredentialsResponseDTO findUserCredentialsById(long id) throws UserCredentialsNotFoundException {
         UserCredentials userCredentials = userCredentialsRepository.findUserCredentialsById(id);
         if (userCredentials == null) {
             throw new UserCredentialsNotFoundException(id);
@@ -52,7 +52,7 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
-    public long updateUserCredentials(long id, UserCredentialsRequestDTO userCredentials) {
+    public long updateUserCredentials(long id, UserCredentialsRequestDTO userCredentials) throws UserCredentialsNotFoundException {
         UserCredentials entity = userCredentialsRepository.findUserCredentialsById(id);
         if (entity == null) {
             throw new UserCredentialsNotFoundException(id);
@@ -65,7 +65,7 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
-    public long deleteUserCredentials(long id) {
+    public long deleteUserCredentials(long id) throws UserCredentialsNotFoundException {
         UserCredentials entity = userCredentialsRepository.findUserCredentialsById(id);
         if (entity == null) {
             throw new UserCredentialsNotFoundException(id);

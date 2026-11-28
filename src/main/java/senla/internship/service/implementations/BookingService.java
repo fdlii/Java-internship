@@ -43,7 +43,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
-    public BookingResponseDTO findBookingById(long id) {
+    public BookingResponseDTO findBookingById(long id) throws BookingNotFoundException {
         Booking booking = bookingRepository.findBookingById(id);
         if (booking == null) {
             throw new BookingNotFoundException(id);
@@ -60,7 +60,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
-    public long createBooking(CreateBookingRequestDTO booking) {
+    public long createBooking(CreateBookingRequestDTO booking) throws AppUserNotFoundException, RoomNotFoundException {
         AppUser appUser = userRepository.findAppUserById(booking.getAppUserId());
         if (appUser == null) {
             throw new AppUserNotFoundException(booking.getAppUserId());
@@ -99,7 +99,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
-    public long updateBooking(long id, UpdateBookingRequestDTO booking) {
+    public long updateBooking(long id, UpdateBookingRequestDTO booking) throws BookingNotFoundException {
         Booking entity = bookingRepository.findBookingById(id);
         if (entity == null) {
             throw new BookingNotFoundException(id);
@@ -114,7 +114,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
-    public long deleteBooking(long id) {
+    public long deleteBooking(long id) throws BookingNotFoundException {
         Booking entity = bookingRepository.findBookingById(id);
         if (entity == null) {
             throw new BookingNotFoundException(id);
