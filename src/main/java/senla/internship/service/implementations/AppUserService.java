@@ -4,14 +4,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import senla.internship.dto.request.AppUserRequestDTO;
 import senla.internship.dto.response.AppUserResponseDTO;
+import senla.internship.dto.response.BookingResponseDTO;
+import senla.internship.dto.response.UserSubscriptionResponseDTO;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.UserCredentials;
-import senla.internship.exception.AppUserNotFoundException;
-import senla.internship.exception.UserCredentialsNotFoundException;
+import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.AppUserMapper;
 import senla.internship.repository.interfaces.IAppUserRepository;
 import senla.internship.repository.interfaces.IUserCredentialsRepository;
 import senla.internship.service.interfaces.IAppUserService;
+import senla.internship.service.interfaces.IBookingService;
+import senla.internship.service.interfaces.IUserSubscriptionService;
 
 import java.util.List;
 
@@ -19,24 +22,27 @@ import java.util.List;
 public class AppUserService implements IAppUserService {
     private final IAppUserRepository appUserRepository;
     private final IUserCredentialsRepository userCredentialsRepository;
+    private final IUserSubscriptionService userSubscriptionService;
+    private final IBookingService bookingService;
     private final AppUserMapper appUserMapper;
 
     @Autowired
     public AppUserService(IAppUserRepository appUserRepository,
                           IUserCredentialsRepository userCredentialsRepository,
+                          IUserSubscriptionService userSubscriptionService,
+                          IBookingService bookingService,
                           AppUserMapper appUserMapper) {
         this.appUserRepository = appUserRepository;
         this.userCredentialsRepository = userCredentialsRepository;
+        this.userSubscriptionService = userSubscriptionService;
+        this.bookingService = bookingService;
         this.appUserMapper = appUserMapper;
     }
 
     @Override
-    public AppUserResponseDTO findAppUserById(long id) throws AppUserNotFoundException {
-        AppUser appUser = appUserRepository.findAppUserById(id);
-        if (appUser == null) {
-            throw new AppUserNotFoundException(id);
-        }
-        return appUserMapper.toResponseDTO(appUser);
+    public AppUserResponseDTO findAppUserById(long id) {
+        return appUserMapper.toResponseDTO(appUserRepository.findAppUserById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден")));
     }
 
     @Override
@@ -48,11 +54,10 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
-    public long createAppUser(AppUserRequestDTO appUser) throws UserCredentialsNotFoundException {
-        UserCredentials userCredentials = userCredentialsRepository.findUserCredentialsById(appUser.getUserCredentialsId());
-        if (userCredentials == null) {
-            throw new UserCredentialsNotFoundException(appUser.getUserCredentialsId());
-        }
+    public long createAppUser(AppUserRequestDTO appUser) {
+        UserCredentials userCredentials = userCredentialsRepository.findUserCredentialsById(appUser.getUserCredentialsId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Учётные данные с идентификатором " + appUser.getUserCredentialsId() + " не найдены"));
 
         AppUser entity = AppUser.builder()
                 .userCredentials(userCredentials)
@@ -66,11 +71,9 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
-    public long updateAppUser(long id, AppUserRequestDTO appUser) throws AppUserNotFoundException {
-        AppUser entity = appUserRepository.findAppUserById(id);
-        if (entity == null) {
-            throw new AppUserNotFoundException(id);
-        }
+    public long updateAppUser(long id, AppUserRequestDTO appUser) {
+        AppUser entity = appUserRepository.findAppUserById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
 
         entity.setFirstName(appUser.getFirstName());
         entity.setMiddleName(appUser.getMiddleName());
@@ -81,11 +84,22 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
-    public long deleteAppUser(long id) throws AppUserNotFoundException {
-        AppUser entity = appUserRepository.findAppUserById(id);
-        if (entity == null) {
-            throw new AppUserNotFoundException(id);
+    public long deleteAppUser(long id) {
+        appUserRepository.findAppUserById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
+
+        for (UserSubscriptionResponseDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
+            if (userSubscription.getAppUserResponseDTO().getId() == id) {
+                userSubscriptionService.deleteUserSubscription(userSubscription.getId());
+            }
         }
+
+        for (BookingResponseDTO booking : bookingService.findAllBookings()) {
+            if (booking.getAppUserResponseDTO().getId() == id) {
+                bookingService.deleteBooking(booking.getId());
+            }
+        }
+
         return appUserRepository.deleteAppUser(id);
     }
 }

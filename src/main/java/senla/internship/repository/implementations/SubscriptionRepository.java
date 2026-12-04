@@ -6,24 +6,22 @@ import senla.internship.entity.Subscription;
 import senla.internship.repository.interfaces.ISubscriptionRepository;
 
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 @NoArgsConstructor
 public class SubscriptionRepository implements ISubscriptionRepository {
-    private static Map<Long, Subscription> subscriptionDB = new HashMap<>();
+    private static Map<Long, Subscription> subscriptionDB = new ConcurrentHashMap<>();
     private static AtomicLong counter = new AtomicLong(0);
 
     @Override
-    public Subscription findSubscriptionById(long id) {
-        Subscription subscription = subscriptionDB.get(id);
-        if (subscription == null || subscription.getDeletedAt() != null) {
-            return null;
-        }
-        return subscription;
+    public Optional<Subscription> findSubscriptionById(long id) {
+        return Optional.ofNullable(subscriptionDB.get(id))
+                .filter(subscription -> subscription.getDeletedAt() == null);
     }
 
     @Override

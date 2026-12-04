@@ -4,32 +4,35 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import senla.internship.dto.request.SubscriptionRequestDTO;
 import senla.internship.dto.response.SubscriptionResponseDTO;
+import senla.internship.dto.response.UserSubscriptionResponseDTO;
 import senla.internship.entity.Subscription;
-import senla.internship.exception.SubscriptionNotFoundException;
+import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.SubscriptionMapper;
 import senla.internship.repository.interfaces.ISubscriptionRepository;
 import senla.internship.service.interfaces.ISubscriptionService;
+import senla.internship.service.interfaces.IUserSubscriptionService;
 
 import java.util.List;
 
 @Service
 public class SubscriptionService implements ISubscriptionService {
     private final ISubscriptionRepository subscriptionRepository;
+    private final IUserSubscriptionService userSubscriptionService;
     private final SubscriptionMapper subscriptionMapper;
 
     @Autowired
-    public SubscriptionService(ISubscriptionRepository subscriptionRepository, SubscriptionMapper subscriptionMapper) {
+    public SubscriptionService(ISubscriptionRepository subscriptionRepository,
+                               IUserSubscriptionService userSubscriptionService,
+                               SubscriptionMapper subscriptionMapper) {
         this.subscriptionRepository = subscriptionRepository;
+        this.userSubscriptionService = userSubscriptionService;
         this.subscriptionMapper = subscriptionMapper;
     }
 
     @Override
-    public SubscriptionResponseDTO findSubscriptionById(long id) throws SubscriptionNotFoundException {
-        Subscription subscription = subscriptionRepository.findSubscriptionById(id);
-        if (subscription == null) {
-            throw new SubscriptionNotFoundException(id);
-        }
-        return subscriptionMapper.toResponseDTO(subscription);
+    public SubscriptionResponseDTO findSubscriptionById(long id) {
+        return subscriptionMapper.toResponseDTO(subscriptionRepository.findSubscriptionById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Подписка с идентификатором " + id + " не найдена")));
     }
 
     @Override
@@ -51,11 +54,9 @@ public class SubscriptionService implements ISubscriptionService {
     }
 
     @Override
-    public long updateSubscription(long id, SubscriptionRequestDTO subscription) throws SubscriptionNotFoundException {
-        Subscription entity = subscriptionRepository.findSubscriptionById(id);
-        if (entity == null) {
-            throw new SubscriptionNotFoundException(id);
-        }
+    public long updateSubscription(long id, SubscriptionRequestDTO subscription) {
+        Subscription entity = subscriptionRepository.findSubscriptionById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Подписка с идентификатором " + id + " не найдена"));
 
         entity.setName(subscription.getName());
         entity.setCost(subscription.getCost());
@@ -64,11 +65,16 @@ public class SubscriptionService implements ISubscriptionService {
     }
 
     @Override
-    public long deleteSubscription(long id) throws SubscriptionNotFoundException {
-        Subscription entity = subscriptionRepository.findSubscriptionById(id);
-        if (entity == null) {
-            throw new SubscriptionNotFoundException(id);
+    public long deleteSubscription(long id) {
+        subscriptionRepository.findSubscriptionById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Подписка с идентификатором " + id + " не найдена"));
+
+        for (UserSubscriptionResponseDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
+            if (userSubscription.getSubscriptionResponseDTO().getId() == id) {
+                userSubscriptionService.deleteUserSubscription(userSubscription.getId());
+            }
         }
+
         return subscriptionRepository.deleteSubscription(id);
     }
 }

@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import senla.internship.dto.request.RoomRequestDTO;
 import senla.internship.dto.response.RoomResponseDTO;
-import senla.internship.exception.EntityNotFoundException;
 import senla.internship.service.interfaces.IRoomService;
 
 import java.util.List;
@@ -22,15 +21,8 @@ public class RoomController {
         this.roomService = roomService;
     }
 
-    public String findRoomById(long id) {
-        try {
-            return objectMapper.writeValueAsString(roomService.findRoomById(id));
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-        return null;
+    public String findRoomById(long id) throws JsonProcessingException {
+        return objectMapper.writeValueAsString(roomService.findRoomById(id));
     }
 
     public List<RoomResponseDTO> findAllRooms() {
@@ -42,20 +34,10 @@ public class RoomController {
     }
 
     public long updateRoom(long id, RoomRequestDTO room) {
-        try {
-            return roomService.updateRoom(id, room);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return roomService.updateRoom(id, room);
     }
 
     public long deleteRoom(long id) {
-        try {
-            return roomService.deleteRoom(id);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return roomService.deleteRoom(id);
     }
 }

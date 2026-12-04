@@ -6,24 +6,22 @@ import senla.internship.entity.UserCredentials;
 import senla.internship.repository.interfaces.IUserCredentialsRepository;
 
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 @NoArgsConstructor
 public class UserCredentialsRepository implements IUserCredentialsRepository {
-    private static Map<Long, UserCredentials> userCredentialsDB = new HashMap<>();
+    private static Map<Long, UserCredentials> userCredentialsDB = new ConcurrentHashMap<>();
     private static AtomicLong counter = new AtomicLong(0);
 
     @Override
-    public UserCredentials findUserCredentialsById(long id) {
-        UserCredentials userCredentials = userCredentialsDB.get(id);
-        if (userCredentials == null || userCredentials.getDeletedAt() != null) {
-            return null;
-        }
-        return userCredentials;
+    public Optional<UserCredentials> findUserCredentialsById(long id) {
+        return Optional.ofNullable(userCredentialsDB.get(id))
+                .filter(userCredentials -> userCredentials.getDeletedAt() == null);
     }
 
     @Override

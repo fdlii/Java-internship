@@ -6,24 +6,22 @@ import senla.internship.entity.Booking;
 import senla.internship.repository.interfaces.IBookingRepository;
 
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 @NoArgsConstructor
 public class BookingRepository implements IBookingRepository {
-    private static Map<Long, Booking> bookingDB = new HashMap<>();
+    private static Map<Long, Booking> bookingDB = new ConcurrentHashMap<>();
     private static AtomicLong counter = new AtomicLong(0);
 
     @Override
-    public Booking findBookingById(long id) {
-        Booking booking = bookingDB.get(id);
-        if (booking == null || booking.getDeletedAt() != null) {
-            return null;
-        }
-        return booking;
+    public Optional<Booking> findBookingById(long id) {
+        return Optional.ofNullable(bookingDB.get(id))
+                .filter(booking -> booking.getDeletedAt() == null);
     }
 
     @Override

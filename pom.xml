@@ -32,8 +32,8 @@
                 <artifactId>liquibase-maven-plugin</artifactId>
                 <version>4.5.0</version>
                 <configuration>
-                    <changeLogFile>./resources/changelogs/homework-2/changelog.xml</changeLogFile>
-                    <propertyFile>./liquibase.properties</propertyFile>
+                    <changeLogFile>./src/main/resources/changelogs/changelog.xml</changeLogFile>
+                    <propertyFile>./src/main/resources/liquibase.properties</propertyFile>
                 </configuration>
                 <executions>
                     <execution>
@@ -84,6 +84,11 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>42.7.15</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.5.38</version>
         </dependency>
     </dependencies>
 </project>

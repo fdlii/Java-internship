@@ -3,11 +3,13 @@ package senla.internship.service.implementations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import senla.internship.dto.request.UserCredentialsRequestDTO;
+import senla.internship.dto.response.AppUserResponseDTO;
 import senla.internship.dto.response.UserCredentialsResponseDTO;
 import senla.internship.entity.UserCredentials;
-import senla.internship.exception.UserCredentialsNotFoundException;
+import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.UserCredentialsMapper;
 import senla.internship.repository.interfaces.IUserCredentialsRepository;
+import senla.internship.service.interfaces.IAppUserService;
 import senla.internship.service.interfaces.IUserCredentialsService;
 
 import java.util.List;
@@ -15,22 +17,22 @@ import java.util.List;
 @Service
 public class UserCredentialsService implements IUserCredentialsService {
     private final IUserCredentialsRepository userCredentialsRepository;
+    private final IAppUserService appUserService;
     private final UserCredentialsMapper userCredentialsMapper;
 
     @Autowired
     public UserCredentialsService(IUserCredentialsRepository userCredentialsRepository,
+                                  IAppUserService appUserService,
                                   UserCredentialsMapper userCredentialsMapper) {
         this.userCredentialsRepository = userCredentialsRepository;
+        this.appUserService = appUserService;
         this.userCredentialsMapper = userCredentialsMapper;
     }
 
     @Override
-    public UserCredentialsResponseDTO findUserCredentialsById(long id) throws UserCredentialsNotFoundException {
-        UserCredentials userCredentials = userCredentialsRepository.findUserCredentialsById(id);
-        if (userCredentials == null) {
-            throw new UserCredentialsNotFoundException(id);
-        }
-        return userCredentialsMapper.toResponseDTO(userCredentials);
+    public UserCredentialsResponseDTO findUserCredentialsById(long id) {
+        return userCredentialsMapper.toResponseDTO(userCredentialsRepository.findUserCredentialsById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены")));
     }
 
     @Override
@@ -52,11 +54,9 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
-    public long updateUserCredentials(long id, UserCredentialsRequestDTO userCredentials) throws UserCredentialsNotFoundException {
-        UserCredentials entity = userCredentialsRepository.findUserCredentialsById(id);
-        if (entity == null) {
-            throw new UserCredentialsNotFoundException(id);
-        }
+    public long updateUserCredentials(long id, UserCredentialsRequestDTO userCredentials) {
+        UserCredentials entity = userCredentialsRepository.findUserCredentialsById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
 
         entity.setLogin(userCredentials.getLogin());
         entity.setPasswordHashed(userCredentials.getPassword());
@@ -65,11 +65,16 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
-    public long deleteUserCredentials(long id) throws UserCredentialsNotFoundException {
-        UserCredentials entity = userCredentialsRepository.findUserCredentialsById(id);
-        if (entity == null) {
-            throw new UserCredentialsNotFoundException(id);
+    public long deleteUserCredentials(long id) {
+        userCredentialsRepository.findUserCredentialsById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
+
+        for (AppUserResponseDTO appUser : appUserService.findAllAppUsers()) {
+            if (appUser.getUserCredentialsDTO().getId() == id) {
+                appUserService.deleteAppUser(appUser.getId());
+            }
         }
+
         return userCredentialsRepository.deleteUserCredentials(id);
     }
 }

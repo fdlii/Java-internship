@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import senla.internship.dto.request.SubscriptionRequestDTO;
 import senla.internship.dto.response.SubscriptionResponseDTO;
-import senla.internship.exception.EntityNotFoundException;
 import senla.internship.service.interfaces.ISubscriptionService;
 
 import java.util.List;
@@ -22,15 +21,8 @@ public class SubscriptionController {
         this.subscriptionService = subscriptionService;
     }
 
-    public String findSubscriptionById(long id) {
-        try {
-            return objectMapper.writeValueAsString(subscriptionService.findSubscriptionById(id));
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-        return null;
+    public String findSubscriptionById(long id) throws JsonProcessingException {
+        return objectMapper.writeValueAsString(subscriptionService.findSubscriptionById(id));
     }
 
     public List<SubscriptionResponseDTO> findAllSubscriptions() {
@@ -42,20 +34,10 @@ public class SubscriptionController {
     }
 
     public long updateSubscription(long id, SubscriptionRequestDTO subscription) {
-        try {
-            return subscriptionService.updateSubscription(id, subscription);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return subscriptionService.updateSubscription(id, subscription);
     }
 
     public long deleteSubscription(long id) {
-        try {
-            return subscriptionService.deleteSubscription(id);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return subscriptionService.deleteSubscription(id);
     }
 }

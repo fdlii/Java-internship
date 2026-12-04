@@ -7,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import senla.internship.dto.request.CreateUserSubscriptionRequestDTO;
 import senla.internship.dto.request.UpdateUserSubscriptionRequestDTO;
 import senla.internship.dto.response.UserSubscriptionResponseDTO;
-import senla.internship.exception.EntityNotFoundException;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
 import java.util.List;
@@ -23,15 +22,8 @@ public class UserSubscriptionController {
         this.userSubscriptionService = userSubscriptionService;
     }
 
-    public String findUserSubscriptionById(long id) {
-        try {
-            return objectMapper.writeValueAsString(userSubscriptionService.findUserSubscriptionById(id));
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-        return null;
+    public String findUserSubscriptionById(long id) throws JsonProcessingException {
+        return objectMapper.writeValueAsString(userSubscriptionService.findUserSubscriptionById(id));
     }
 
     public List<UserSubscriptionResponseDTO> findAllUserSubscriptions() {
@@ -39,29 +31,14 @@ public class UserSubscriptionController {
     }
 
     public long createUserSubscription(CreateUserSubscriptionRequestDTO userSubscription) {
-        try {
-            return userSubscriptionService.createUserSubscription(userSubscription);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return userSubscriptionService.createUserSubscription(userSubscription);
     }
 
     public long updateUserSubscription(long id, UpdateUserSubscriptionRequestDTO userSubscription) {
-        try {
-            return userSubscriptionService.updateUserSubscription(id, userSubscription);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return userSubscriptionService.updateUserSubscription(id, userSubscription);
     }
 
     public long deleteUserSubscription(long id) {
-        try {
-            return userSubscriptionService.deleteUserSubscription(id);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return userSubscriptionService.deleteUserSubscription(id);
     }
 }

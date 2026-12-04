@@ -1,7 +1,8 @@
 package senla.internship;
 
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import senla.internship.config.BaseConfiguration;
+import senla.internship.config.BaseConfig;
+import senla.internship.config.ObjectMapperConfig;
 import senla.internship.controller.AppUserController;
 import senla.internship.controller.BookingController;
 import senla.internship.controller.RoomController;
@@ -24,8 +25,8 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 public class Application {
-    public static void main(String[] args) {
-        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(BaseConfiguration.class)) {
+    public static void main(String[] args) throws Exception {
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(BaseConfig.class)) {
             UserCredentialsController userCredentialsController = context.getBean(UserCredentialsController.class);
             SubscriptionController subscriptionController = context.getBean(SubscriptionController.class);
             AppUserController appUserController = context.getBean(AppUserController.class);

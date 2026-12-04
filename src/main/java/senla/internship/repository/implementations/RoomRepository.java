@@ -5,23 +5,21 @@ import senla.internship.entity.Room;
 import senla.internship.repository.interfaces.IRoomRepository;
 
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class RoomRepository implements IRoomRepository {
-    private static Map<Long, Room> roomDB = new HashMap<>();
+    private static Map<Long, Room> roomDB = new ConcurrentHashMap<>();
     private static AtomicLong counter = new AtomicLong(0);
 
     @Override
-    public Room findRoomById(long id) {
-        Room room = roomDB.get(id);
-        if (room == null || room.getDeletedAt() != null) {
-            return null;
-        }
-        return room;
+    public Optional<Room> findRoomById(long id) {
+        return Optional.ofNullable(roomDB.get(id))
+                .filter(room -> room.getDeletedAt() == null);
     }
 
     @Override

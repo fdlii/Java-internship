@@ -5,23 +5,21 @@ import senla.internship.entity.AppUser;
 import senla.internship.repository.interfaces.IAppUserRepository;
 
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class AppUserRepository implements IAppUserRepository {
-    private static Map<Long, AppUser> appUserDB = new HashMap<>();
+    private static Map<Long, AppUser> appUserDB = new ConcurrentHashMap<>();
     private static AtomicLong counter = new AtomicLong(0);
 
     @Override
-    public AppUser findAppUserById(long id) {
-        AppUser appUser = appUserDB.get(id);
-        if (appUser == null || appUser.getDeletedAt() != null) {
-            return null;
-        }
-        return appUser;
+    public Optional<AppUser> findAppUserById(long id) {
+        return Optional.ofNullable(appUserDB.get(id))
+                .filter(appUser -> appUser.getDeletedAt() == null);
     }
 
     @Override

@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import senla.internship.dto.request.AppUserRequestDTO;
 import senla.internship.dto.response.AppUserResponseDTO;
-import senla.internship.exception.EntityNotFoundException;
 import senla.internship.service.interfaces.IAppUserService;
 
 import java.util.List;
@@ -22,15 +21,8 @@ public class AppUserController {
         this.appUserService = appUserService;
     }
 
-    public String findAppUserById(long id) {
-        try {
-            return objectMapper.writeValueAsString(appUserService.findAppUserById(id));
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-        return null;
+    public String findAppUserById(long id) throws JsonProcessingException {
+        return objectMapper.writeValueAsString(appUserService.findAppUserById(id));
     }
 
     public List<AppUserResponseDTO> findAllAppUsers() {
@@ -38,29 +30,14 @@ public class AppUserController {
     }
 
     public long createAppUser(AppUserRequestDTO appUser) {
-        try {
-            return appUserService.createAppUser(appUser);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return appUserService.createAppUser(appUser);
     }
 
     public long updateAppUser(long id, AppUserRequestDTO appUser) {
-        try {
-            return appUserService.updateAppUser(id, appUser);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return appUserService.updateAppUser(id, appUser);
     }
 
     public long deleteAppUser(long id) {
-        try {
-            return appUserService.deleteAppUser(id);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return appUserService.deleteAppUser(id);
     }
 }

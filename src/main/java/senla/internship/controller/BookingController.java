@@ -7,7 +7,6 @@ import org.springframework.stereotype.Controller;
 import senla.internship.dto.request.CreateBookingRequestDTO;
 import senla.internship.dto.request.UpdateBookingRequestDTO;
 import senla.internship.dto.response.BookingResponseDTO;
-import senla.internship.exception.EntityNotFoundException;
 import senla.internship.service.interfaces.IBookingService;
 
 import java.util.List;
@@ -23,15 +22,8 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
-    public String findBookingById(long id) {
-        try {
-            return objectMapper.writeValueAsString(bookingService.findBookingById(id));
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
-        return null;
+    public String findBookingById(long id) throws JsonProcessingException {
+        return objectMapper.writeValueAsString(bookingService.findBookingById(id));
     }
 
     public List<BookingResponseDTO> findAllBookings() {
@@ -39,29 +31,14 @@ public class BookingController {
     }
 
     public long createBooking(CreateBookingRequestDTO booking) {
-        try {
-            return bookingService.createBooking(booking);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return bookingService.createBooking(booking);
     }
 
     public long updateBooking(long id, UpdateBookingRequestDTO booking) {
-        try {
-            return bookingService.updateBooking(id, booking);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return bookingService.updateBooking(id, booking);
     }
 
     public long deleteBooking(long id) {
-        try {
-            return bookingService.deleteBooking(id);
-        } catch (EntityNotFoundException e) {
-            System.out.println(e.getMessage());
-        }
-        return -1;
+        return bookingService.deleteBooking(id);
     }
 }

@@ -6,10 +6,7 @@ import senla.internship.dto.request.CreateBookingRequestDTO;
 import senla.internship.dto.request.UpdateBookingRequestDTO;
 import senla.internship.dto.response.BookingResponseDTO;
 import senla.internship.entity.*;
-import senla.internship.exception.AppUserNotFoundException;
-import senla.internship.exception.BookingNotFoundException;
-import senla.internship.exception.RoomNotFoundException;
-import senla.internship.exception.UserSubscriptionNotFoundException;
+import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.BookingMapper;
 import senla.internship.repository.interfaces.IAppUserRepository;
 import senla.internship.repository.interfaces.IBookingRepository;
@@ -43,12 +40,9 @@ public class BookingService implements IBookingService {
     }
 
     @Override
-    public BookingResponseDTO findBookingById(long id) throws BookingNotFoundException {
-        Booking booking = bookingRepository.findBookingById(id);
-        if (booking == null) {
-            throw new BookingNotFoundException(id);
-        }
-        return bookingMapper.toResponseDTO(booking);
+    public BookingResponseDTO findBookingById(long id) {
+        return bookingMapper.toResponseDTO(bookingRepository.findBookingById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено")));
     }
 
     @Override
@@ -60,18 +54,16 @@ public class BookingService implements IBookingService {
     }
 
     @Override
-    public long createBooking(CreateBookingRequestDTO booking) throws AppUserNotFoundException, RoomNotFoundException {
-        AppUser appUser = userRepository.findAppUserById(booking.getAppUserId());
-        if (appUser == null) {
-            throw new AppUserNotFoundException(booking.getAppUserId());
-        }
+    public long createBooking(CreateBookingRequestDTO booking) {
+        AppUser appUser = userRepository.findAppUserById(booking.getAppUserId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Пользователь с идентификатором " + booking.getAppUserId() + " не найден"));
 
-        Room room = roomRepository.findRoomById(booking.getRoomId());
-        if (room == null) {
-            throw new RoomNotFoundException(booking.getRoomId());
-        }
+        Room room = roomRepository.findRoomById(booking.getRoomId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Комната с идентификатором " + booking.getRoomId() + " не найдена"));
 
-        int capacity;
+        short capacity;
         double discount;
         if (room.getType() == RoomType.FULL) {
             capacity = room.getCapacity();
@@ -83,8 +75,9 @@ public class BookingService implements IBookingService {
         Optional<UserSubscription> userSubscription = userSubscriptionRepository.findAllUserSubscriptions()
                 .stream()
                 .filter(us -> us.getAppUser().getId() == appUser.getId())
+                .filter(us -> us.getExpiresAt().isAfter(ZonedDateTime.now()))
                 .findFirst();
-        discount = userSubscription.map(UserSubscription::getFinalDiscount).orElse(1.0);
+        discount = userSubscription.map(UserSubscription::getFinalDiscount).orElse(0.0);
 
         Booking entity = Booking.builder()
                 .appUser(appUser)
@@ -92,18 +85,16 @@ public class BookingService implements IBookingService {
                 .startAt(ZonedDateTime.now())
                 .endAt(ZonedDateTime.now().plusHours(booking.getNumberOfHours()))
                 .status(BookingStatus.PENDING)
-                .capacity(booking.getCapacity())
+                .capacity(capacity)
                 .finalCost(room.getHoursSeatCost() * booking.getNumberOfHours() * capacity * discount)
                 .build();
         return bookingRepository.createBooking(entity);
     }
 
     @Override
-    public long updateBooking(long id, UpdateBookingRequestDTO booking) throws BookingNotFoundException {
-        Booking entity = bookingRepository.findBookingById(id);
-        if (entity == null) {
-            throw new BookingNotFoundException(id);
-        }
+    public long updateBooking(long id, UpdateBookingRequestDTO booking) {
+        Booking entity = bookingRepository.findBookingById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено"));
 
         entity.setStartAt(booking.getStartAt());
         entity.setEndAt(booking.getEndAt());
@@ -114,11 +105,9 @@ public class BookingService implements IBookingService {
     }
 
     @Override
-    public long deleteBooking(long id) throws BookingNotFoundException {
-        Booking entity = bookingRepository.findBookingById(id);
-        if (entity == null) {
-            throw new BookingNotFoundException(id);
-        }
+    public long deleteBooking(long id) {
+        bookingRepository.findBookingById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено"));
         return bookingRepository.deleteBooking(id);
     }
 }

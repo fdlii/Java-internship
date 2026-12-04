@@ -3,11 +3,13 @@ package senla.internship.service.implementations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import senla.internship.dto.request.RoomRequestDTO;
+import senla.internship.dto.response.BookingResponseDTO;
 import senla.internship.dto.response.RoomResponseDTO;
 import senla.internship.entity.Room;
-import senla.internship.exception.RoomNotFoundException;
+import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.RoomMapper;
 import senla.internship.repository.interfaces.IRoomRepository;
+import senla.internship.service.interfaces.IBookingService;
 import senla.internship.service.interfaces.IRoomService;
 
 import java.util.List;
@@ -15,21 +17,20 @@ import java.util.List;
 @Service
 public class RoomService implements IRoomService {
     private final IRoomRepository roomRepository;
+    private final IBookingService bookingService;
     private final RoomMapper roomMapper;
 
     @Autowired
-    public RoomService(IRoomRepository roomRepository, RoomMapper roomMapper) {
+    public RoomService(IRoomRepository roomRepository, IBookingService bookingService, RoomMapper roomMapper) {
         this.roomRepository = roomRepository;
+        this.bookingService = bookingService;
         this.roomMapper = roomMapper;
     }
 
     @Override
-    public RoomResponseDTO findRoomById(long id) throws RoomNotFoundException {
-        Room room = roomRepository.findRoomById(id);
-        if (room == null) {
-            throw new RoomNotFoundException(id);
-        }
-        return roomMapper.toResponseDTO(room);
+    public RoomResponseDTO findRoomById(long id) {
+        return roomMapper.toResponseDTO(roomRepository.findRoomById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена")));
     }
 
     @Override
@@ -58,11 +59,9 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public long updateRoom(long id, RoomRequestDTO room) throws RoomNotFoundException {
-        Room entity = roomRepository.findRoomById(id);
-        if (entity == null) {
-            throw new RoomNotFoundException(id);
-        }
+    public long updateRoom(long id, RoomRequestDTO room) {
+        Room entity = roomRepository.findRoomById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена"));
 
         entity.setCode(room.getCode());
         entity.setName(room.getName());
@@ -78,11 +77,16 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public long deleteRoom(long id) throws RoomNotFoundException {
-        Room entity = roomRepository.findRoomById(id);
-        if (entity == null) {
-            throw new RoomNotFoundException(id);
+    public long deleteRoom(long id) {
+        roomRepository.findRoomById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена"));
+
+        for (BookingResponseDTO booking : bookingService.findAllBookings()) {
+            if (booking.getRoomResponseDTO().getId() == id) {
+                bookingService.deleteBooking(booking.getId());
+            }
         }
+
         return roomRepository.deleteRoom(id);
     }
 }

@@ -8,9 +8,7 @@ import senla.internship.dto.response.UserSubscriptionResponseDTO;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.Subscription;
 import senla.internship.entity.UserSubscription;
-import senla.internship.exception.AppUserNotFoundException;
-import senla.internship.exception.SubscriptionNotFoundException;
-import senla.internship.exception.UserSubscriptionNotFoundException;
+import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.UserSubscriptionMapper;
 import senla.internship.repository.interfaces.IAppUserRepository;
 import senla.internship.repository.interfaces.ISubscriptionRepository;
@@ -39,12 +37,10 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public UserSubscriptionResponseDTO findUserSubscriptionById(long id) throws UserSubscriptionNotFoundException {
-        UserSubscription userSubscription = userSubscriptionRepository.findUserSubscriptionById(id);
-        if (userSubscription == null) {
-            throw new UserSubscriptionNotFoundException(id);
-        }
-        return userSubscriptionMapper.toResponseDTO(userSubscription);
+    public UserSubscriptionResponseDTO findUserSubscriptionById(long id) {
+        return userSubscriptionMapper.toResponseDTO(userSubscriptionRepository.findUserSubscriptionById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Подписка пользователя с идентификатором " + id + " не найдена")));
     }
 
     @Override
@@ -56,16 +52,14 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public long createUserSubscription(CreateUserSubscriptionRequestDTO userSubscription) throws AppUserNotFoundException, SubscriptionNotFoundException {
-        AppUser appUser = appUserRepository.findAppUserById(userSubscription.getAppUserId());
-        if (appUser == null) {
-            throw new AppUserNotFoundException(userSubscription.getAppUserId());
-        }
+    public long createUserSubscription(CreateUserSubscriptionRequestDTO userSubscription) {
+        AppUser appUser = appUserRepository.findAppUserById(userSubscription.getAppUserId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Пользователь с идентификатором " + userSubscription.getAppUserId() + " не найден"));
 
-        Subscription subscription = subscriptionRepository.findSubscriptionById(userSubscription.getSubscriptionId());
-        if (subscription == null) {
-            throw new SubscriptionNotFoundException(userSubscription.getSubscriptionId());
-        }
+        Subscription subscription = subscriptionRepository.findSubscriptionById(userSubscription.getSubscriptionId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Подписка с идентификатором " + userSubscription.getSubscriptionId() + " не найдена"));
 
         UserSubscription entity = UserSubscription.builder()
                 .appUser(appUser)
@@ -79,11 +73,10 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public long updateUserSubscription(long id, UpdateUserSubscriptionRequestDTO userSubscription) throws UserSubscriptionNotFoundException {
-        UserSubscription entity = userSubscriptionRepository.findUserSubscriptionById(id);
-        if (entity == null) {
-            throw new UserSubscriptionNotFoundException(id);
-        }
+    public long updateUserSubscription(long id, UpdateUserSubscriptionRequestDTO userSubscription) {
+        UserSubscription entity = userSubscriptionRepository.findUserSubscriptionById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Подписка пользователя с идентификатором " + id + " не найдена"));
 
         entity.setStartsAt(userSubscription.getStartsAt());
         entity.setExpiresAt(userSubscription.getExpiresAt());
@@ -93,11 +86,10 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
-    public long deleteUserSubscription(long id) throws UserSubscriptionNotFoundException {
-        UserSubscription entity = userSubscriptionRepository.findUserSubscriptionById(id);
-        if (entity == null) {
-            throw new UserSubscriptionNotFoundException(id);
-        }
+    public long deleteUserSubscription(long id) {
+        userSubscriptionRepository.findUserSubscriptionById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Подписка пользователя с идентификатором " + id + " не найдена"));
         return userSubscriptionRepository.deleteUserSubscription(id);
     }
 }
