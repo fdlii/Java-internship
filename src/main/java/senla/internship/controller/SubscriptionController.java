@@ -4,8 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import senla.internship.dto.request.SubscriptionRequestDTO;
-import senla.internship.dto.response.SubscriptionResponseDTO;
+import senla.internship.dto.request.SubscriptionRequest;
+import senla.internship.dto.response.SubscriptionResponse;
+import senla.internship.mapper.SubscriptionMapper;
 import senla.internship.service.interfaces.ISubscriptionService;
 
 import java.util.List;
@@ -14,27 +15,34 @@ import java.util.List;
 public class SubscriptionController {
     private final ObjectMapper objectMapper;
     private final ISubscriptionService subscriptionService;
+    private final SubscriptionMapper subscriptionMapper;
 
     @Autowired
-    public SubscriptionController(ObjectMapper objectMapper, ISubscriptionService subscriptionService) {
+    public SubscriptionController(ObjectMapper objectMapper, ISubscriptionService subscriptionService,
+                                  SubscriptionMapper subscriptionMapper) {
         this.objectMapper = objectMapper;
         this.subscriptionService = subscriptionService;
+        this.subscriptionMapper = subscriptionMapper;
     }
 
     public String findSubscriptionById(long id) throws JsonProcessingException {
-        return objectMapper.writeValueAsString(subscriptionService.findSubscriptionById(id));
+        return objectMapper.writeValueAsString(
+                subscriptionMapper.toResponse(subscriptionService.findSubscriptionById(id)));
     }
 
-    public List<SubscriptionResponseDTO> findAllSubscriptions() {
-        return subscriptionService.findAllSubscriptions();
+    public List<SubscriptionResponse> findAllSubscriptions() {
+        return subscriptionService.findAllSubscriptions()
+                .stream()
+                .map(subscriptionMapper::toResponse)
+                .toList();
     }
 
-    public long createSubscription(SubscriptionRequestDTO subscription) {
-        return subscriptionService.createSubscription(subscription);
+    public long createSubscription(SubscriptionRequest subscription) {
+        return subscriptionService.createSubscription(subscriptionMapper.toInputDTO(subscription));
     }
 
-    public long updateSubscription(long id, SubscriptionRequestDTO subscription) {
-        return subscriptionService.updateSubscription(id, subscription);
+    public long updateSubscription(long id, SubscriptionRequest subscription) {
+        return subscriptionService.updateSubscription(id, subscriptionMapper.toInputDTO(subscription));
     }
 
     public long deleteSubscription(long id) {

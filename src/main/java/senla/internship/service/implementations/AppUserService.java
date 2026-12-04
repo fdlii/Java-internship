@@ -2,16 +2,16 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import senla.internship.dto.request.AppUserRequestDTO;
-import senla.internship.dto.response.AppUserResponseDTO;
-import senla.internship.dto.response.BookingResponseDTO;
-import senla.internship.dto.response.UserSubscriptionResponseDTO;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.UserCredentials;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.AppUserMapper;
-import senla.internship.repository.interfaces.IAppUserRepository;
-import senla.internship.repository.interfaces.IUserCredentialsRepository;
+import senla.internship.model.input.AppUserInputDTO;
+import senla.internship.model.output.AppUserOutputDTO;
+import senla.internship.model.output.BookingOutputDTO;
+import senla.internship.model.output.UserSubscriptionOutputDTO;
+import senla.internship.dao.interfaces.IAppUserDAO;
+import senla.internship.dao.interfaces.IUserCredentialsDAO;
 import senla.internship.service.interfaces.IAppUserService;
 import senla.internship.service.interfaces.IBookingService;
 import senla.internship.service.interfaces.IUserSubscriptionService;
@@ -20,86 +20,78 @@ import java.util.List;
 
 @Service
 public class AppUserService implements IAppUserService {
-    private final IAppUserRepository appUserRepository;
-    private final IUserCredentialsRepository userCredentialsRepository;
+    private final IAppUserDAO appUserDAO;
+    private final IUserCredentialsDAO userCredentialsDAO;
     private final IUserSubscriptionService userSubscriptionService;
     private final IBookingService bookingService;
     private final AppUserMapper appUserMapper;
 
     @Autowired
-    public AppUserService(IAppUserRepository appUserRepository,
-                          IUserCredentialsRepository userCredentialsRepository,
+    public AppUserService(IAppUserDAO appUserDAO,
+                          IUserCredentialsDAO userCredentialsDAO,
                           IUserSubscriptionService userSubscriptionService,
                           IBookingService bookingService,
                           AppUserMapper appUserMapper) {
-        this.appUserRepository = appUserRepository;
-        this.userCredentialsRepository = userCredentialsRepository;
+        this.appUserDAO = appUserDAO;
+        this.userCredentialsDAO = userCredentialsDAO;
         this.userSubscriptionService = userSubscriptionService;
         this.bookingService = bookingService;
         this.appUserMapper = appUserMapper;
     }
 
     @Override
-    public AppUserResponseDTO findAppUserById(long id) {
-        return appUserMapper.toResponseDTO(appUserRepository.findAppUserById(id)
+    public AppUserOutputDTO findAppUserById(long id) {
+        return appUserMapper.toOutputDTO(appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден")));
     }
 
     @Override
-    public List<AppUserResponseDTO> findAllAppUsers() {
-        return appUserRepository.findAllAppUsers()
+    public List<AppUserOutputDTO> findAllAppUsers() {
+        return appUserDAO.findAll()
                 .stream()
-                .map(appUserMapper::toResponseDTO)
+                .map(appUserMapper::toOutputDTO)
                 .toList();
     }
 
     @Override
-    public long createAppUser(AppUserRequestDTO appUser) {
-        UserCredentials userCredentials = userCredentialsRepository.findUserCredentialsById(appUser.getUserCredentialsId())
+    public long createAppUser(AppUserInputDTO appUser) {
+        UserCredentials userCredentials = userCredentialsDAO.findById(appUser.userCredentialsId())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Учётные данные с идентификатором " + appUser.getUserCredentialsId() + " не найдены"));
+                        "Учётные данные с идентификатором " + appUser.userCredentialsId() + " не найдены"));
 
-        AppUser entity = AppUser.builder()
-                .userCredentials(userCredentials)
-                .firstName(appUser.getFirstName())
-                .middleName(appUser.getMiddleName())
-                .lastName(appUser.getLastName())
-                .email(appUser.getEmail())
-                .phone(appUser.getPhone())
-                .build();
-        return appUserRepository.createAppUser(entity);
+        return appUserDAO.create(appUserMapper.toEntity(appUser, userCredentials));
     }
 
     @Override
-    public long updateAppUser(long id, AppUserRequestDTO appUser) {
-        AppUser entity = appUserRepository.findAppUserById(id)
+    public long updateAppUser(long id, AppUserInputDTO appUser) {
+        AppUser entity = appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
 
-        entity.setFirstName(appUser.getFirstName());
-        entity.setMiddleName(appUser.getMiddleName());
-        entity.setLastName(appUser.getLastName());
-        entity.setEmail(appUser.getEmail());
-        entity.setPhone(appUser.getPhone());
-        return appUserRepository.updateAppUser(id, entity);
+        entity.setFirstName(appUser.firstName());
+        entity.setMiddleName(appUser.middleName());
+        entity.setLastName(appUser.lastName());
+        entity.setEmail(appUser.email());
+        entity.setPhone(appUser.phone());
+        return appUserDAO.update(id, entity);
     }
 
     @Override
     public long deleteAppUser(long id) {
-        appUserRepository.findAppUserById(id)
+        appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
 
-        for (UserSubscriptionResponseDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
-            if (userSubscription.getAppUserResponseDTO().getId() == id) {
-                userSubscriptionService.deleteUserSubscription(userSubscription.getId());
+        for (UserSubscriptionOutputDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
+            if (userSubscription.appUserResponseDTO().id() == id) {
+                userSubscriptionService.deleteUserSubscription(userSubscription.id());
             }
         }
 
-        for (BookingResponseDTO booking : bookingService.findAllBookings()) {
-            if (booking.getAppUserResponseDTO().getId() == id) {
-                bookingService.deleteBooking(booking.getId());
+        for (BookingOutputDTO booking : bookingService.findAllBookings()) {
+            if (booking.appUserResponseDTO().id() == id) {
+                bookingService.deleteBooking(booking.id());
             }
         }
 
-        return appUserRepository.deleteAppUser(id);
+        return appUserDAO.delete(id);
     }
 }

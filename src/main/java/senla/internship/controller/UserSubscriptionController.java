@@ -4,9 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import senla.internship.dto.request.CreateUserSubscriptionRequestDTO;
-import senla.internship.dto.request.UpdateUserSubscriptionRequestDTO;
-import senla.internship.dto.response.UserSubscriptionResponseDTO;
+import senla.internship.dto.request.CreateUserSubscriptionRequest;
+import senla.internship.dto.request.UpdateUserSubscriptionRequest;
+import senla.internship.dto.response.UserSubscriptionResponse;
+import senla.internship.mapper.UserSubscriptionMapper;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
 import java.util.List;
@@ -15,27 +16,37 @@ import java.util.List;
 public class UserSubscriptionController {
     private final ObjectMapper objectMapper;
     private final IUserSubscriptionService userSubscriptionService;
+    private final UserSubscriptionMapper userSubscriptionMapper;
 
     @Autowired
-    public UserSubscriptionController(ObjectMapper objectMapper, IUserSubscriptionService userSubscriptionService) {
+    public UserSubscriptionController(ObjectMapper objectMapper,
+                                      IUserSubscriptionService userSubscriptionService,
+                                      UserSubscriptionMapper userSubscriptionMapper) {
         this.objectMapper = objectMapper;
         this.userSubscriptionService = userSubscriptionService;
+        this.userSubscriptionMapper = userSubscriptionMapper;
     }
 
     public String findUserSubscriptionById(long id) throws JsonProcessingException {
-        return objectMapper.writeValueAsString(userSubscriptionService.findUserSubscriptionById(id));
+        return objectMapper.writeValueAsString(
+                userSubscriptionMapper.toResponse(userSubscriptionService.findUserSubscriptionById(id)));
     }
 
-    public List<UserSubscriptionResponseDTO> findAllUserSubscriptions() {
-        return userSubscriptionService.findAllUserSubscriptions();
+    public List<UserSubscriptionResponse> findAllUserSubscriptions() {
+        return userSubscriptionService.findAllUserSubscriptions()
+                .stream()
+                .map(userSubscriptionMapper::toResponse)
+                .toList();
     }
 
-    public long createUserSubscription(CreateUserSubscriptionRequestDTO userSubscription) {
-        return userSubscriptionService.createUserSubscription(userSubscription);
+    public long createUserSubscription(CreateUserSubscriptionRequest userSubscription) {
+        return userSubscriptionService.createUserSubscription(
+                userSubscriptionMapper.toInputDTO(userSubscription));
     }
 
-    public long updateUserSubscription(long id, UpdateUserSubscriptionRequestDTO userSubscription) {
-        return userSubscriptionService.updateUserSubscription(id, userSubscription);
+    public long updateUserSubscription(long id, UpdateUserSubscriptionRequest userSubscription) {
+        return userSubscriptionService.updateUserSubscription(id,
+                userSubscriptionMapper.toInputDTO(userSubscription));
     }
 
     public long deleteUserSubscription(long id) {

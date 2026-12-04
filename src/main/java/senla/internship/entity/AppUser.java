@@ -5,19 +5,26 @@ import lombok.*;
 import java.time.ZonedDateTime;
 
 @NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
-@Builder
-public class AppUser {
-    private long id;
+public class AppUser extends Entity {
     private UserCredentials userCredentials;
     private String firstName;
     private String middleName;
     private String lastName;
     private String email;
     private String phone;
-    private ZonedDateTime createdAt;
-    private ZonedDateTime updatedAt;
-    private ZonedDateTime deletedAt;
+
+    public AppUser(long id, ZonedDateTime createdAt, ZonedDateTime updatedAt,
+                   ZonedDateTime deletedAt, UserCredentials userCredentials,
+                   String firstName, String middleName, String lastName,
+                   String email, String phone) {
+        super(id, createdAt, updatedAt, deletedAt);
+        this.userCredentials = userCredentials;
+        this.firstName = firstName;
+        this.middleName = middleName;
+        this.lastName = lastName;
+        this.email = email;
+        this.phone = phone;
+    }
 }

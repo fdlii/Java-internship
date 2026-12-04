@@ -2,13 +2,13 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import senla.internship.dto.request.RoomRequestDTO;
-import senla.internship.dto.response.BookingResponseDTO;
-import senla.internship.dto.response.RoomResponseDTO;
 import senla.internship.entity.Room;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.RoomMapper;
-import senla.internship.repository.interfaces.IRoomRepository;
+import senla.internship.model.input.RoomInputDTO;
+import senla.internship.model.output.BookingOutputDTO;
+import senla.internship.model.output.RoomOutputDTO;
+import senla.internship.dao.interfaces.IRoomDAO;
 import senla.internship.service.interfaces.IBookingService;
 import senla.internship.service.interfaces.IRoomService;
 
@@ -16,77 +16,65 @@ import java.util.List;
 
 @Service
 public class RoomService implements IRoomService {
-    private final IRoomRepository roomRepository;
+    private final IRoomDAO roomDAO;
     private final IBookingService bookingService;
     private final RoomMapper roomMapper;
 
     @Autowired
-    public RoomService(IRoomRepository roomRepository, IBookingService bookingService, RoomMapper roomMapper) {
-        this.roomRepository = roomRepository;
+    public RoomService(IRoomDAO roomDAO, IBookingService bookingService, RoomMapper roomMapper) {
+        this.roomDAO = roomDAO;
         this.bookingService = bookingService;
         this.roomMapper = roomMapper;
     }
 
     @Override
-    public RoomResponseDTO findRoomById(long id) {
-        return roomMapper.toResponseDTO(roomRepository.findRoomById(id)
+    public RoomOutputDTO findRoomById(long id) {
+        return roomMapper.toOutputDTO(roomDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена")));
     }
 
     @Override
-    public List<RoomResponseDTO> findAllRooms() {
-        return roomRepository.findAllRooms()
+    public List<RoomOutputDTO> findAllRooms() {
+        return roomDAO.findAll()
                 .stream()
-                .map(roomMapper::toResponseDTO)
+                .map(roomMapper::toOutputDTO)
                 .toList();
     }
 
     @Override
-    public long createRoom(RoomRequestDTO room) {
-        Room entity = Room.builder()
-                .code(room.getCode())
-                .name(room.getName())
-                .floor(room.getFloor())
-                .capacity(room.getCapacity())
-                .bufferMinutes(room.getBufferMinutes())
-                .opensAt(room.getOpensAt())
-                .closesAt(room.getClosesAt())
-                .type(room.getType())
-                .hoursSeatCost(room.getHoursSeatCost())
-                .equipment(room.getEquipment())
-                .build();
-        return roomRepository.createRoom(entity);
+    public long createRoom(RoomInputDTO room) {
+        return roomDAO.create(roomMapper.toEntity(room));
     }
 
     @Override
-    public long updateRoom(long id, RoomRequestDTO room) {
-        Room entity = roomRepository.findRoomById(id)
+    public long updateRoom(long id, RoomInputDTO room) {
+        Room entity = roomDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена"));
 
-        entity.setCode(room.getCode());
-        entity.setName(room.getName());
-        entity.setFloor(room.getFloor());
-        entity.setCapacity(room.getCapacity());
-        entity.setBufferMinutes(room.getBufferMinutes());
-        entity.setOpensAt(room.getOpensAt());
-        entity.setClosesAt(room.getClosesAt());
-        entity.setType(room.getType());
-        entity.setHoursSeatCost(room.getHoursSeatCost());
-        entity.setEquipment(room.getEquipment());
-        return roomRepository.updateRoom(id, entity);
+        entity.setCode(room.code());
+        entity.setName(room.name());
+        entity.setFloor(room.floor());
+        entity.setCapacity(room.capacity());
+        entity.setBufferMinutes(room.bufferMinutes());
+        entity.setOpensAt(room.opensAt());
+        entity.setClosesAt(room.closesAt());
+        entity.setType(room.type());
+        entity.setHoursSeatCost(room.hoursSeatCost());
+        entity.setEquipment(room.equipment());
+        return roomDAO.update(id, entity);
     }
 
     @Override
     public long deleteRoom(long id) {
-        roomRepository.findRoomById(id)
+        roomDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена"));
 
-        for (BookingResponseDTO booking : bookingService.findAllBookings()) {
-            if (booking.getRoomResponseDTO().getId() == id) {
-                bookingService.deleteBooking(booking.getId());
+        for (BookingOutputDTO booking : bookingService.findAllBookings()) {
+            if (booking.roomResponseDTO().id() == id) {
+                bookingService.deleteBooking(booking.id());
             }
         }
 
-        return roomRepository.deleteRoom(id);
+        return roomDAO.delete(id);
     }
 }

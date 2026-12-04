@@ -2,17 +2,17 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import senla.internship.dto.request.CreateUserSubscriptionRequestDTO;
-import senla.internship.dto.request.UpdateUserSubscriptionRequestDTO;
-import senla.internship.dto.response.UserSubscriptionResponseDTO;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.Subscription;
 import senla.internship.entity.UserSubscription;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.UserSubscriptionMapper;
-import senla.internship.repository.interfaces.IAppUserRepository;
-import senla.internship.repository.interfaces.ISubscriptionRepository;
-import senla.internship.repository.interfaces.IUserSubscriptionRepository;
+import senla.internship.model.input.CreateUserSubscriptionInputDTO;
+import senla.internship.model.input.UpdateUserSubscriptionInputDTO;
+import senla.internship.model.output.UserSubscriptionOutputDTO;
+import senla.internship.dao.interfaces.IAppUserDAO;
+import senla.internship.dao.interfaces.ISubscriptionDAO;
+import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
 import java.time.ZonedDateTime;
@@ -20,76 +20,74 @@ import java.util.List;
 
 @Service
 public class UserSubscriptionService implements IUserSubscriptionService {
-    private final IUserSubscriptionRepository userSubscriptionRepository;
-    private final ISubscriptionRepository subscriptionRepository;
-    private final IAppUserRepository appUserRepository;
+    private final IUserSubscriptionDAO userSubscriptionDAO;
+    private final ISubscriptionDAO subscriptionDAO;
+    private final IAppUserDAO appUserDAO;
     private final UserSubscriptionMapper userSubscriptionMapper;
 
     @Autowired
-    public UserSubscriptionService(IUserSubscriptionRepository userSubscriptionRepository,
-                                   ISubscriptionRepository subscriptionRepository,
-                                   IAppUserRepository appUserRepository,
+    public UserSubscriptionService(IUserSubscriptionDAO userSubscriptionDAO,
+                                   ISubscriptionDAO subscriptionDAO,
+                                   IAppUserDAO appUserDAO,
                                    UserSubscriptionMapper userSubscriptionMapper) {
-        this.userSubscriptionRepository = userSubscriptionRepository;
-        this.subscriptionRepository = subscriptionRepository;
-        this.appUserRepository = appUserRepository;
+        this.userSubscriptionDAO = userSubscriptionDAO;
+        this.subscriptionDAO = subscriptionDAO;
+        this.appUserDAO = appUserDAO;
         this.userSubscriptionMapper = userSubscriptionMapper;
     }
 
     @Override
-    public UserSubscriptionResponseDTO findUserSubscriptionById(long id) {
-        return userSubscriptionMapper.toResponseDTO(userSubscriptionRepository.findUserSubscriptionById(id)
+    public UserSubscriptionOutputDTO findUserSubscriptionById(long id) {
+        return userSubscriptionMapper.toOutputDTO(userSubscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Подписка пользователя с идентификатором " + id + " не найдена")));
     }
 
     @Override
-    public List<UserSubscriptionResponseDTO> findAllUserSubscriptions() {
-        return userSubscriptionRepository.findAllUserSubscriptions()
+    public List<UserSubscriptionOutputDTO> findAllUserSubscriptions() {
+        return userSubscriptionDAO.findAll()
                 .stream()
-                .map(userSubscriptionMapper::toResponseDTO)
+                .map(userSubscriptionMapper::toOutputDTO)
                 .toList();
     }
 
     @Override
-    public long createUserSubscription(CreateUserSubscriptionRequestDTO userSubscription) {
-        AppUser appUser = appUserRepository.findAppUserById(userSubscription.getAppUserId())
+    public long createUserSubscription(CreateUserSubscriptionInputDTO userSubscription) {
+        AppUser appUser = appUserDAO.findById(userSubscription.appUserId())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Пользователь с идентификатором " + userSubscription.getAppUserId() + " не найден"));
+                        "Пользователь с идентификатором " + userSubscription.appUserId() + " не найден"));
 
-        Subscription subscription = subscriptionRepository.findSubscriptionById(userSubscription.getSubscriptionId())
+        Subscription subscription = subscriptionDAO.findById(userSubscription.subscriptionId())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Подписка с идентификатором " + userSubscription.getSubscriptionId() + " не найдена"));
+                        "Подписка с идентификатором " + userSubscription.subscriptionId() + " не найдена"));
 
-        UserSubscription entity = UserSubscription.builder()
-                .appUser(appUser)
-                .subscription(subscription)
-                .startsAt(ZonedDateTime.now())
-                .expiresAt(ZonedDateTime.now().plusMonths(userSubscription.getNumberOfMonth()))
-                .finalCost(userSubscription.getNumberOfMonth() * subscription.getCost())
-                .finalDiscount(subscription.getDiscount())
-                .build();
-        return userSubscriptionRepository.createUserSubscription(entity);
+        UserSubscription entity = userSubscriptionMapper.toEntity(userSubscription, appUser, subscription);
+        ZonedDateTime startsAt = ZonedDateTime.now();
+        entity.setStartsAt(startsAt);
+        entity.setExpiresAt(startsAt.plusMonths(userSubscription.numberOfMonth()));
+        entity.setFinalCost(userSubscription.numberOfMonth() * subscription.getCost());
+        entity.setFinalDiscount(subscription.getDiscount());
+        return userSubscriptionDAO.create(entity);
     }
 
     @Override
-    public long updateUserSubscription(long id, UpdateUserSubscriptionRequestDTO userSubscription) {
-        UserSubscription entity = userSubscriptionRepository.findUserSubscriptionById(id)
+    public long updateUserSubscription(long id, UpdateUserSubscriptionInputDTO userSubscription) {
+        UserSubscription entity = userSubscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Подписка пользователя с идентификатором " + id + " не найдена"));
 
-        entity.setStartsAt(userSubscription.getStartsAt());
-        entity.setExpiresAt(userSubscription.getExpiresAt());
-        entity.setFinalCost(userSubscription.getFinalCost());
-        entity.setFinalDiscount(userSubscription.getFinalDiscount());
-        return userSubscriptionRepository.updateUserSubscription(id, entity);
+        entity.setStartsAt(userSubscription.startsAt());
+        entity.setExpiresAt(userSubscription.expiresAt());
+        entity.setFinalCost(userSubscription.finalCost());
+        entity.setFinalDiscount(userSubscription.finalDiscount());
+        return userSubscriptionDAO.update(id, entity);
     }
 
     @Override
     public long deleteUserSubscription(long id) {
-        userSubscriptionRepository.findUserSubscriptionById(id)
+        userSubscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Подписка пользователя с идентификатором " + id + " не найдена"));
-        return userSubscriptionRepository.deleteUserSubscription(id);
+        return userSubscriptionDAO.delete(id);
     }
 }

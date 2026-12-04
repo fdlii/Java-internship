@@ -2,16 +2,21 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import senla.internship.dto.request.CreateBookingRequestDTO;
-import senla.internship.dto.request.UpdateBookingRequestDTO;
-import senla.internship.dto.response.BookingResponseDTO;
-import senla.internship.entity.*;
+import senla.internship.entity.AppUser;
+import senla.internship.entity.Booking;
+import senla.internship.entity.BookingStatus;
+import senla.internship.entity.Room;
+import senla.internship.entity.RoomType;
+import senla.internship.entity.UserSubscription;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.BookingMapper;
-import senla.internship.repository.interfaces.IAppUserRepository;
-import senla.internship.repository.interfaces.IBookingRepository;
-import senla.internship.repository.interfaces.IRoomRepository;
-import senla.internship.repository.interfaces.IUserSubscriptionRepository;
+import senla.internship.model.input.CreateBookingInputDTO;
+import senla.internship.model.input.UpdateBookingInputDTO;
+import senla.internship.model.output.BookingOutputDTO;
+import senla.internship.dao.interfaces.IAppUserDAO;
+import senla.internship.dao.interfaces.IBookingDAO;
+import senla.internship.dao.interfaces.IRoomDAO;
+import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.service.interfaces.IBookingService;
 
 import java.time.ZonedDateTime;
@@ -20,94 +25,85 @@ import java.util.Optional;
 
 @Service
 public class BookingService implements IBookingService {
-    private final IBookingRepository bookingRepository;
-    private final IAppUserRepository userRepository;
-    private final IRoomRepository roomRepository;
-    private final IUserSubscriptionRepository userSubscriptionRepository;
+    private final IBookingDAO bookingDAO;
+    private final IAppUserDAO appUserDAO;
+    private final IRoomDAO roomDAO;
+    private final IUserSubscriptionDAO userSubscriptionDAO;
     private final BookingMapper bookingMapper;
 
     @Autowired
-    public BookingService(IBookingRepository bookingRepository,
-                          IAppUserRepository userRepository,
-                          IRoomRepository roomRepository,
-                          IUserSubscriptionRepository userSubscriptionRepository,
+    public BookingService(IBookingDAO bookingDAO,
+                          IAppUserDAO appUserDAO,
+                          IRoomDAO roomDAO,
+                          IUserSubscriptionDAO userSubscriptionDAO,
                           BookingMapper bookingMapper) {
-        this.bookingRepository = bookingRepository;
-        this.userRepository = userRepository;
-        this.roomRepository = roomRepository;
-        this.userSubscriptionRepository = userSubscriptionRepository;
+        this.bookingDAO = bookingDAO;
+        this.appUserDAO = appUserDAO;
+        this.roomDAO = roomDAO;
+        this.userSubscriptionDAO = userSubscriptionDAO;
         this.bookingMapper = bookingMapper;
     }
 
     @Override
-    public BookingResponseDTO findBookingById(long id) {
-        return bookingMapper.toResponseDTO(bookingRepository.findBookingById(id)
+    public BookingOutputDTO findBookingById(long id) {
+        return bookingMapper.toOutputDTO(bookingDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено")));
     }
 
     @Override
-    public List<BookingResponseDTO> findAllBookings() {
-        return bookingRepository.findAllBookings()
+    public List<BookingOutputDTO> findAllBookings() {
+        return bookingDAO.findAll()
                 .stream()
-                .map(bookingMapper::toResponseDTO)
+                .map(bookingMapper::toOutputDTO)
                 .toList();
     }
 
     @Override
-    public long createBooking(CreateBookingRequestDTO booking) {
-        AppUser appUser = userRepository.findAppUserById(booking.getAppUserId())
+    public long createBooking(CreateBookingInputDTO booking) {
+        AppUser appUser = appUserDAO.findById(booking.appUserId())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Пользователь с идентификатором " + booking.getAppUserId() + " не найден"));
+                        "Пользователь с идентификатором " + booking.appUserId() + " не найден"));
 
-        Room room = roomRepository.findRoomById(booking.getRoomId())
+        Room room = roomDAO.findById(booking.roomId())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Комната с идентификатором " + booking.getRoomId() + " не найдена"));
+                        "Комната с идентификатором " + booking.roomId() + " не найдена"));
 
-        short capacity;
-        double discount;
-        if (room.getType() == RoomType.FULL) {
-            capacity = room.getCapacity();
-        }
-        else {
-            capacity = booking.getCapacity();
-        }
+        short capacity = room.getType() == RoomType.FULL ? room.getCapacity() : booking.capacity();
 
-        Optional<UserSubscription> userSubscription = userSubscriptionRepository.findAllUserSubscriptions()
+        Optional<UserSubscription> userSubscription = userSubscriptionDAO.findAll()
                 .stream()
                 .filter(us -> us.getAppUser().getId() == appUser.getId())
                 .filter(us -> us.getExpiresAt().isAfter(ZonedDateTime.now()))
                 .findFirst();
-        discount = userSubscription.map(UserSubscription::getFinalDiscount).orElse(0.0);
+        double discount = userSubscription.map(UserSubscription::getFinalDiscount).orElse(0.0);
 
-        Booking entity = Booking.builder()
-                .appUser(appUser)
-                .room(room)
-                .startAt(ZonedDateTime.now())
-                .endAt(ZonedDateTime.now().plusHours(booking.getNumberOfHours()))
-                .status(BookingStatus.PENDING)
-                .capacity(capacity)
-                .finalCost(room.getHoursSeatCost() * booking.getNumberOfHours() * capacity * discount)
-                .build();
-        return bookingRepository.createBooking(entity);
+        Booking entity = bookingMapper.toEntity(booking, appUser, room);
+        ZonedDateTime startAt = ZonedDateTime.now();
+        entity.setStartAt(startAt);
+        entity.setEndAt(startAt.plusHours(booking.numberOfHours()));
+        entity.setStatus(BookingStatus.PENDING);
+        entity.setCapacity(capacity);
+        entity.setFinalCost(room.getHoursSeatCost() * booking.numberOfHours() * capacity * discount);
+        return bookingDAO.create(entity);
     }
 
     @Override
-    public long updateBooking(long id, UpdateBookingRequestDTO booking) {
-        Booking entity = bookingRepository.findBookingById(id)
+    public long updateBooking(long id, UpdateBookingInputDTO booking) {
+        Booking entity = bookingDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено"));
 
-        entity.setStartAt(booking.getStartAt());
-        entity.setEndAt(booking.getEndAt());
-        entity.setStatus(booking.getStatus());
-        entity.setCapacity(booking.getCapacity());
-        entity.setFinalCost(booking.getFinalCost());
-        return bookingRepository.updateBooking(id, entity);
+        entity.setStartAt(booking.startAt());
+        entity.setEndAt(booking.endAt());
+        entity.setStatus(booking.status());
+        entity.setCapacity(booking.capacity());
+        entity.setFinalCost(booking.finalCost());
+        return bookingDAO.update(id, entity);
     }
 
     @Override
     public long deleteBooking(long id) {
-        bookingRepository.findBookingById(id)
+        bookingDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено"));
-        return bookingRepository.deleteBooking(id);
+        return bookingDAO.delete(id);
     }
 }

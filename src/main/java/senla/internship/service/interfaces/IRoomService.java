@@ -1,15 +1,14 @@
 package senla.internship.service.interfaces;
 
-import senla.internship.dto.request.RoomRequestDTO;
-import senla.internship.dto.response.RoomResponseDTO;
+import senla.internship.model.input.RoomInputDTO;
+import senla.internship.model.output.RoomOutputDTO;
 
 import java.util.List;
 
 public interface IRoomService {
-    RoomResponseDTO findRoomById(long id);
-    List<RoomResponseDTO> findAllRooms();
-    long createRoom(RoomRequestDTO room);
-    long updateRoom(long id, RoomRequestDTO room);
+    RoomOutputDTO findRoomById(long id);
+    List<RoomOutputDTO> findAllRooms();
+    long createRoom(RoomInputDTO room);
+    long updateRoom(long id, RoomInputDTO room);
     long deleteRoom(long id);
 }
-

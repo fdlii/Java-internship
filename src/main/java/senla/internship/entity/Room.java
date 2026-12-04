@@ -7,12 +7,9 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 @NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
-@Builder
-public class Room {
-    private long id;
+public class Room extends Entity {
     private String code;
     private String name;
     private short floor;
@@ -23,7 +20,22 @@ public class Room {
     private RoomType type;
     private double hoursSeatCost;
     private List<String> equipment;
-    private ZonedDateTime createdAt;
-    private ZonedDateTime updatedAt;
-    private ZonedDateTime deletedAt;
+
+    public Room(long id, ZonedDateTime createdAt, ZonedDateTime updatedAt,
+                ZonedDateTime deletedAt, String code, String name,
+                short floor, short capacity, short bufferMinutes,
+                LocalTime opensAt, LocalTime closesAt, RoomType type,
+                double hoursSeatCost, List<String> equipment) {
+        super(id, createdAt, updatedAt, deletedAt);
+        this.code = code;
+        this.name = name;
+        this.floor = floor;
+        this.capacity = capacity;
+        this.bufferMinutes = bufferMinutes;
+        this.opensAt = opensAt;
+        this.closesAt = closesAt;
+        this.type = type;
+        this.hoursSeatCost = hoursSeatCost;
+        this.equipment = equipment;
+    }
 }

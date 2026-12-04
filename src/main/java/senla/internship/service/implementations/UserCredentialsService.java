@@ -2,13 +2,13 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import senla.internship.dto.request.UserCredentialsRequestDTO;
-import senla.internship.dto.response.AppUserResponseDTO;
-import senla.internship.dto.response.UserCredentialsResponseDTO;
 import senla.internship.entity.UserCredentials;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.UserCredentialsMapper;
-import senla.internship.repository.interfaces.IUserCredentialsRepository;
+import senla.internship.model.input.UserCredentialsInputDTO;
+import senla.internship.model.output.AppUserOutputDTO;
+import senla.internship.model.output.UserCredentialsOutputDTO;
+import senla.internship.dao.interfaces.IUserCredentialsDAO;
 import senla.internship.service.interfaces.IAppUserService;
 import senla.internship.service.interfaces.IUserCredentialsService;
 
@@ -16,65 +16,60 @@ import java.util.List;
 
 @Service
 public class UserCredentialsService implements IUserCredentialsService {
-    private final IUserCredentialsRepository userCredentialsRepository;
+    private final IUserCredentialsDAO userCredentialsDAO;
     private final IAppUserService appUserService;
     private final UserCredentialsMapper userCredentialsMapper;
 
     @Autowired
-    public UserCredentialsService(IUserCredentialsRepository userCredentialsRepository,
+    public UserCredentialsService(IUserCredentialsDAO userCredentialsDAO,
                                   IAppUserService appUserService,
                                   UserCredentialsMapper userCredentialsMapper) {
-        this.userCredentialsRepository = userCredentialsRepository;
+        this.userCredentialsDAO = userCredentialsDAO;
         this.appUserService = appUserService;
         this.userCredentialsMapper = userCredentialsMapper;
     }
 
     @Override
-    public UserCredentialsResponseDTO findUserCredentialsById(long id) {
-        return userCredentialsMapper.toResponseDTO(userCredentialsRepository.findUserCredentialsById(id)
+    public UserCredentialsOutputDTO findUserCredentialsById(long id) {
+        return userCredentialsMapper.toOutputDTO(userCredentialsDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены")));
     }
 
     @Override
-    public List<UserCredentialsResponseDTO> findAllUserCredentials() {
-        return userCredentialsRepository.findAllUserCredentials()
+    public List<UserCredentialsOutputDTO> findAllUserCredentials() {
+        return userCredentialsDAO.findAll()
                 .stream()
-                .map(userCredentialsMapper::toResponseDTO)
+                .map(userCredentialsMapper::toOutputDTO)
                 .toList();
     }
 
     @Override
-    public long createUserCredentials(UserCredentialsRequestDTO userCredentials) {
-        UserCredentials entity = UserCredentials.builder()
-                .login(userCredentials.getLogin())
-                .passwordHashed(userCredentials.getPassword())
-                .role(userCredentials.getRole())
-                .build();
-        return userCredentialsRepository.createUserCredentials(entity);
+    public long createUserCredentials(UserCredentialsInputDTO userCredentials) {
+        return userCredentialsDAO.create(userCredentialsMapper.toEntity(userCredentials));
     }
 
     @Override
-    public long updateUserCredentials(long id, UserCredentialsRequestDTO userCredentials) {
-        UserCredentials entity = userCredentialsRepository.findUserCredentialsById(id)
+    public long updateUserCredentials(long id, UserCredentialsInputDTO userCredentials) {
+        UserCredentials entity = userCredentialsDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
 
-        entity.setLogin(userCredentials.getLogin());
-        entity.setPasswordHashed(userCredentials.getPassword());
-        entity.setRole(userCredentials.getRole());
-        return userCredentialsRepository.updateUserCredentials(id, entity);
+        entity.setLogin(userCredentials.login());
+        entity.setPasswordHashed(userCredentials.password());
+        entity.setRole(userCredentials.role());
+        return userCredentialsDAO.update(id, entity);
     }
 
     @Override
     public long deleteUserCredentials(long id) {
-        userCredentialsRepository.findUserCredentialsById(id)
+        userCredentialsDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
 
-        for (AppUserResponseDTO appUser : appUserService.findAllAppUsers()) {
-            if (appUser.getUserCredentialsDTO().getId() == id) {
-                appUserService.deleteAppUser(appUser.getId());
+        for (AppUserOutputDTO appUser : appUserService.findAllAppUsers()) {
+            if (appUser.userCredentialsDTO().id() == id) {
+                appUserService.deleteAppUser(appUser.id());
             }
         }
 
-        return userCredentialsRepository.deleteUserCredentials(id);
+        return userCredentialsDAO.delete(id);
     }
 }
