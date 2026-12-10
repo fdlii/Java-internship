@@ -1,5 +1,5 @@
 .idea
 *.class
 *.iml
-lib
 target
+logs
