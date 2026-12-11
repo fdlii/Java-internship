@@ -3,6 +3,7 @@ package senla.internship.entity;
 import lombok.*;
 
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
 
@@ -21,8 +22,8 @@ public class Room extends Entity {
     private double hoursSeatCost;
     private List<String> equipment;
 
-    public Room(long id, ZonedDateTime createdAt, ZonedDateTime updatedAt,
-                ZonedDateTime deletedAt, String code, String name,
+    public Room(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,
+                OffsetDateTime deletedAt, String code, String name,
                 short floor, short capacity, short bufferMinutes,
                 LocalTime opensAt, LocalTime closesAt, RoomType type,
                 double hoursSeatCost, List<String> equipment) {

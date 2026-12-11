@@ -5,6 +5,6 @@ import senla.internship.dao.interfaces.IRoomDAO;
 import senla.internship.entity.Room;
 
 @Repository
-public class RoomDAO extends DAO<Room> implements IRoomDAO {
+public class MockRoomDAO extends DAO<Room> implements IRoomDAO {
 
 }

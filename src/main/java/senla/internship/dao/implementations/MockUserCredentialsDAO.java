@@ -5,6 +5,6 @@ import senla.internship.dao.interfaces.IUserCredentialsDAO;
 import senla.internship.entity.UserCredentials;
 
 @Repository
-public class UserCredentialsDAO extends DAO<UserCredentials> implements IUserCredentialsDAO {
+public class MockUserCredentialsDAO extends DAO<UserCredentials> implements IUserCredentialsDAO {
 
 }
