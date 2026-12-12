@@ -3,6 +3,7 @@ package senla.internship.dao.implementations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
+import senla.internship.aop.Transaction;
 import senla.internship.dao.ConnectionHolder;
 import senla.internship.dao.interfaces.IAppUserDAO;
 import senla.internship.dao.interfaces.IBookingDAO;
@@ -47,7 +48,7 @@ public class JDBCBookingDAO implements IBookingDAO {
             }
         }
         catch (SQLException e) {
-            throw new DatabaseException(e.getMessage());
+            throw new DatabaseException("Ошибка при подключении к БД.", e);
         }
     }
 
@@ -65,11 +66,12 @@ public class JDBCBookingDAO implements IBookingDAO {
             return bookings;
         }
         catch (SQLException e) {
-            throw new DatabaseException(e.getMessage());
+            throw new DatabaseException("Ошибка при подключении к БД.", e);
         }
     }
 
     @Override
+    @Transaction
     public long create(Booking entity) {
         String sql = "INSERT INTO booking " +
                 "(user_id, room_id, start_at, end_at, status, capacity, final_cost, created_at, updated_at) " +
@@ -93,11 +95,12 @@ public class JDBCBookingDAO implements IBookingDAO {
             }
         }
         catch (SQLException e) {
-            throw new DatabaseException(e.getMessage());
+            throw new DatabaseException("Ошибка при подключении к БД.", e);
         }
     }
 
     @Override
+    @Transaction
     public long update(long id, Booking entity) {
         String sql = "UPDATE booking" +
                 " SET start_at = ?, end_at = ?, status = ?, capacity = ?, final_cost = ?, updated_at = ?" +
@@ -115,11 +118,12 @@ public class JDBCBookingDAO implements IBookingDAO {
             return id;
         }
         catch (SQLException e) {
-            throw new DatabaseException(e.getMessage());
+            throw new DatabaseException("Ошибка при подключении к БД.", e);
         }
     }
 
     @Override
+    @Transaction
     public long delete(long id) {
         String sql = "UPDATE booking" +
                 " SET deleted_at = ? WHERE id = ?;";
@@ -131,7 +135,7 @@ public class JDBCBookingDAO implements IBookingDAO {
             return id;
         }
         catch (SQLException e) {
-            throw new DatabaseException(e.getMessage());
+            throw new DatabaseException("Ошибка при подключении к БД.", e);
         }
     }
 
