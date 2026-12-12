@@ -5,6 +5,6 @@ import senla.internship.dao.interfaces.IAppUserDAO;
 import senla.internship.entity.AppUser;
 
 @Repository
-public class AppUserDAO extends DAO<AppUser> implements IAppUserDAO {
+public class MockAppUserDAO extends DAO<AppUser> implements IAppUserDAO {
 
 }

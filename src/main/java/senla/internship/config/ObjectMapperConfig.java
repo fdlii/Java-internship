@@ -10,8 +10,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 
 @Configuration
-@ComponentScan("senla.internship")
-@PropertySource("classpath:application.properties")
 public class ObjectMapperConfig {
     @Bean
     public ObjectMapper objectMapper() {

@@ -2,6 +2,7 @@ package senla.internship.entity;
 
 import lombok.*;
 
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 
 @NoArgsConstructor
@@ -15,8 +16,8 @@ public class AppUser extends Entity {
     private String email;
     private String phone;
 
-    public AppUser(long id, ZonedDateTime createdAt, ZonedDateTime updatedAt,
-                   ZonedDateTime deletedAt, UserCredentials userCredentials,
+    public AppUser(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,
+                   OffsetDateTime deletedAt, UserCredentials userCredentials,
                    String firstName, String middleName, String lastName,
                    String email, String phone) {
         super(id, createdAt, updatedAt, deletedAt);

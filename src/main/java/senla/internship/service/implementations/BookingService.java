@@ -19,6 +19,7 @@ import senla.internship.dao.interfaces.IRoomDAO;
 import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.service.interfaces.IBookingService;
 
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -73,17 +74,17 @@ public class BookingService implements IBookingService {
         Optional<UserSubscription> userSubscription = userSubscriptionDAO.findAll()
                 .stream()
                 .filter(us -> us.getAppUser().getId() == appUser.getId())
-                .filter(us -> us.getExpiresAt().isAfter(ZonedDateTime.now()))
+                .filter(us -> us.getExpiresAt().isAfter(OffsetDateTime.now()))
                 .findFirst();
         double discount = userSubscription.map(UserSubscription::getFinalDiscount).orElse(0.0);
 
         Booking entity = bookingMapper.toEntity(booking, appUser, room);
-        ZonedDateTime startAt = ZonedDateTime.now();
+        OffsetDateTime startAt = OffsetDateTime.now();
         entity.setStartAt(startAt);
         entity.setEndAt(startAt.plusHours(booking.numberOfHours()));
         entity.setStatus(BookingStatus.PENDING);
         entity.setCapacity(capacity);
-        entity.setFinalCost(room.getHoursSeatCost() * booking.numberOfHours() * capacity * discount);
+        entity.setFinalCost(room.getHoursSeatCost() * booking.numberOfHours() * capacity * (1 - discount));
         return bookingDAO.create(entity);
     }
 
