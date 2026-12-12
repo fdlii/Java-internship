@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import senla.internship.dao.ConnectionHolder;
 
 import javax.sql.DataSource;
@@ -14,15 +16,15 @@ import java.sql.SQLException;
 import java.util.logging.Logger;
 
 @Configuration
-@ComponentScan("senla.internship")
-@PropertySource("classpath:application.properties")
 public class LiquibaseConfig {
 
     @Bean
-    public SpringLiquibase liquibase(DataSource dataSource) {
+    public SpringLiquibase liquibase(DataSource dataSource, Environment environment) {
         SpringLiquibase liquibase = new SpringLiquibase();
         liquibase.setDataSource(dataSource);
-        liquibase.setChangeLog("classpath:changelogs/changelog.xml");
+        liquibase.setChangeLog(environment.acceptsProfiles(Profiles.of("seed"))
+                ? "classpath:changelogs/changelog-seed.xml"
+                : "classpath:changelogs/changelog.xml");
         liquibase.setDefaultSchema("public");
         liquibase.setLiquibaseSchema("public");
 

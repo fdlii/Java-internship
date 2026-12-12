@@ -84,7 +84,7 @@ public class BookingService implements IBookingService {
         entity.setEndAt(startAt.plusHours(booking.numberOfHours()));
         entity.setStatus(BookingStatus.PENDING);
         entity.setCapacity(capacity);
-        entity.setFinalCost(room.getHoursSeatCost() * booking.numberOfHours() * capacity * discount);
+        entity.setFinalCost(room.getHoursSeatCost() * booking.numberOfHours() * capacity * (1 - discount));
         return bookingDAO.create(entity);
     }
 
