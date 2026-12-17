@@ -2,6 +2,7 @@ package senla.internship.entity;
 
 import lombok.*;
 
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 
 @NoArgsConstructor
@@ -10,15 +11,15 @@ import java.time.ZonedDateTime;
 public class Booking extends Entity {
     private AppUser appUser;
     private Room room;
-    private ZonedDateTime startAt;
-    private ZonedDateTime endAt;
+    private OffsetDateTime startAt;
+    private OffsetDateTime endAt;
     private BookingStatus status;
     private short capacity;
     private double finalCost;
 
-    public Booking(long id, ZonedDateTime createdAt, ZonedDateTime updatedAt,
-                   ZonedDateTime deletedAt, AppUser appUser, Room room,
-                   ZonedDateTime startAt, ZonedDateTime endAt, BookingStatus status,
+    public Booking(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,
+                   OffsetDateTime deletedAt, AppUser appUser, Room room,
+                   OffsetDateTime startAt, OffsetDateTime endAt, BookingStatus status,
                    short capacity, double finalCost) {
         super(id, createdAt, updatedAt, deletedAt);
         this.appUser = appUser;

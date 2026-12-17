@@ -2,6 +2,7 @@ package senla.internship.entity;
 
 import lombok.*;
 
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 
 @NoArgsConstructor
@@ -10,15 +11,15 @@ import java.time.ZonedDateTime;
 public class UserSubscription extends Entity {
     private AppUser appUser;
     private Subscription subscription;
-    private ZonedDateTime startsAt;
-    private ZonedDateTime expiresAt;
+    private OffsetDateTime startsAt;
+    private OffsetDateTime expiresAt;
     private double finalCost;
     private double finalDiscount;
 
-    public UserSubscription(long id, ZonedDateTime createdAt, ZonedDateTime updatedAt,
-                            ZonedDateTime deletedAt, AppUser appUser,
-                            Subscription subscription, ZonedDateTime startsAt,
-                            ZonedDateTime expiresAt, double finalCost, double finalDiscount) {
+    public UserSubscription(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,
+                            OffsetDateTime deletedAt, AppUser appUser,
+                            Subscription subscription, OffsetDateTime startsAt,
+                            OffsetDateTime expiresAt, double finalCost, double finalDiscount) {
         super(id, createdAt, updatedAt, deletedAt);
         this.appUser = appUser;
         this.subscription = subscription;

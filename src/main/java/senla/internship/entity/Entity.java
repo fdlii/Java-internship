@@ -2,6 +2,7 @@ package senla.internship.entity;
 
 import lombok.*;
 
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 
 @NoArgsConstructor
@@ -10,7 +11,7 @@ import java.time.ZonedDateTime;
 @Setter
 public abstract class Entity {
     private long id;
-    private ZonedDateTime createdAt;
-    private ZonedDateTime updatedAt;
-    private ZonedDateTime deletedAt;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
+    private OffsetDateTime deletedAt;
 }

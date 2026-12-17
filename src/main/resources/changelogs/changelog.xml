@@ -85,4 +85,8 @@
     <changeSet id="homework-4-drop-cascade-from-foreign-keys" author="Nikita Gusev">
         <sqlFile encoding="utf8" path="./homework-4/19.drop-cascade-from-foreign-keys.sql" relativeToChangelogFile="true"/>
     </changeSet>
+
+    <changeSet id="homework-5-delete-constraint-from-delete_at-field" author="Nikita Gusev">
+        <sqlFile encoding="utf8" path="./homework-5/20.delete-constraint-from-delete_at-field.sql" relativeToChangelogFile="true"/>
+    </changeSet>
 </databaseChangeLog>

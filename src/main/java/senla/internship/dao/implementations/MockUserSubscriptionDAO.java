@@ -5,6 +5,6 @@ import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.entity.UserSubscription;
 
 @Repository
-public class UserSubscriptionDAO extends DAO<UserSubscription> implements IUserSubscriptionDAO {
+public class MockUserSubscriptionDAO extends DAO<UserSubscription> implements IUserSubscriptionDAO {
 
 }

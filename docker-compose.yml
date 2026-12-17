@@ -40,6 +40,10 @@ services:
     depends_on:
       liquibase:
         condition: service_completed_successfully
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/booking_service
+      DB_USERNAME: postgres
+      DB_PASSWORD: root
     restart: "no"
 
 volumes:

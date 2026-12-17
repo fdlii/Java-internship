@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface IDAO<T extends Entity> {
     Optional<T> findById(long id);
     List<T> findAll();
-    long create(T appUser);
-    long update(long id, T appUser);
+    long create(T entity);
+    long update(long id, T entity);
     long delete(long id);
 }

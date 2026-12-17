@@ -1,0 +1,6 @@
+ALTER TABLE user_credentials ALTER COLUMN deleted_at DROP NOT NULL;
+ALTER TABLE app_user ALTER COLUMN deleted_at DROP NOT NULL;
+ALTER TABLE subscription ALTER COLUMN deleted_at DROP NOT NULL;
+ALTER TABLE user_subscription ALTER COLUMN deleted_at DROP NOT NULL;
+ALTER TABLE room ALTER COLUMN deleted_at DROP NOT NULL;
+ALTER TABLE booking ALTER COLUMN deleted_at DROP NOT NULL;

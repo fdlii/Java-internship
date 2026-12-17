@@ -15,6 +15,7 @@ import senla.internship.dao.interfaces.ISubscriptionDAO;
 import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
+import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
 
@@ -62,7 +63,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
                         "Подписка с идентификатором " + userSubscription.subscriptionId() + " не найдена"));
 
         UserSubscription entity = userSubscriptionMapper.toEntity(userSubscription, appUser, subscription);
-        ZonedDateTime startsAt = ZonedDateTime.now();
+        OffsetDateTime startsAt = OffsetDateTime.now();
         entity.setStartsAt(startsAt);
         entity.setExpiresAt(startsAt.plusMonths(userSubscription.numberOfMonth()));
         entity.setFinalCost(userSubscription.numberOfMonth() * subscription.getCost());
