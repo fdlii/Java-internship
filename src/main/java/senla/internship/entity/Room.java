@@ -1,25 +1,48 @@
 package senla.internship.entity;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
-import java.time.ZonedDateTime;
 import java.util.List;
 
 @NoArgsConstructor
 @Getter
 @Setter
-public class Room extends Entity {
+@Entity
+@Table(name = "room")
+public class Room extends BaseEntity {
+
+    @Column(name = "code")
     private String code;
+
+    @Column(name = "name")
     private String name;
+
+    @Column(name = "floor")
     private short floor;
+
+    @Column(name = "capacity")
     private short capacity;
+
+    @Column(name = "buffer_minutes")
     private short bufferMinutes;
+
+    @Column(name = "opens_at")
     private LocalTime opensAt;
+
+    @Column(name = "closes_at")
     private LocalTime closesAt;
+
+    @Column(name = "type")
+    @Enumerated(value = EnumType.STRING)
     private RoomType type;
+
+    @Column(name = "hours_seat_cost")
     private double hoursSeatCost;
+
+    @Column(name = "equipment")
     private List<String> equipment;
 
     public Room(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,

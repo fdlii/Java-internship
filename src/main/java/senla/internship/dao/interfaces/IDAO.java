@@ -1,14 +1,14 @@
 package senla.internship.dao.interfaces;
 
-import senla.internship.entity.Entity;
+import senla.internship.entity.BaseEntity;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface IDAO<T extends Entity> {
+public interface IDAO<T extends BaseEntity> {
     Optional<T> findById(long id);
     List<T> findAll();
     long create(T entity);
     long update(long id, T entity);
-    long delete(long id);
+    long delete(T entity);
 }

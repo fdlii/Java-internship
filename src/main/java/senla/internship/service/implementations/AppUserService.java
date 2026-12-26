@@ -2,6 +2,7 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.UserCredentials;
 import senla.internship.exception.EntityNotFoundException;
@@ -54,6 +55,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
+    @Transactional
     public long createAppUser(AppUserInputDTO appUser) {
         UserCredentials userCredentials = userCredentialsDAO.findById(appUser.userCredentialsId())
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -63,6 +65,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
+    @Transactional
     public long updateAppUser(long id, AppUserInputDTO appUser) {
         AppUser entity = appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
@@ -76,8 +79,9 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
+    @Transactional
     public long deleteAppUser(long id) {
-        appUserDAO.findById(id)
+        AppUser appUser = appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
 
         for (UserSubscriptionOutputDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
@@ -92,6 +96,6 @@ public class AppUserService implements IAppUserService {
             }
         }
 
-        return appUserDAO.delete(id);
+        return appUserDAO.delete(appUser);
     }
 }

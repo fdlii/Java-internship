@@ -1,19 +1,42 @@
 package senla.internship.entity;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.OffsetDateTime;
-import java.time.ZonedDateTime;
 
 @NoArgsConstructor
 @Getter
 @Setter
-public class UserSubscription extends Entity {
+@Entity
+@Table(name = "user_subscription")
+@NamedEntityGraph(
+        name = "Booking.withRefs",
+        attributeNodes = {
+                @NamedAttributeNode("room"),
+                @NamedAttributeNode(value = "appUser")
+        }
+)
+public class UserSubscription extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
     private AppUser appUser;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subscription_id")
     private Subscription subscription;
+
+    @Column(name = "starts_at")
     private OffsetDateTime startsAt;
+
+    @Column(name = "expires_at")
     private OffsetDateTime expiresAt;
+
+    @Column(name = "final_cost")
     private double finalCost;
+
+    @Column(name = "final_discount")
     private double finalDiscount;
 
     public UserSubscription(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,

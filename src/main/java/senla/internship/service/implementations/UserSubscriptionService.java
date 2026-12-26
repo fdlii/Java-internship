@@ -2,6 +2,7 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.Subscription;
 import senla.internship.entity.UserSubscription;
@@ -16,7 +17,6 @@ import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
 import java.time.OffsetDateTime;
-import java.time.ZonedDateTime;
 import java.util.List;
 
 @Service
@@ -53,6 +53,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
+    @Transactional
     public long createUserSubscription(CreateUserSubscriptionInputDTO userSubscription) {
         AppUser appUser = appUserDAO.findById(userSubscription.appUserId())
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -72,6 +73,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
+    @Transactional
     public long updateUserSubscription(long id, UpdateUserSubscriptionInputDTO userSubscription) {
         UserSubscription entity = userSubscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -85,10 +87,11 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
+    @Transactional
     public long deleteUserSubscription(long id) {
-        userSubscriptionDAO.findById(id)
+        UserSubscription userSubscription = userSubscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Подписка пользователя с идентификатором " + id + " не найдена"));
-        return userSubscriptionDAO.delete(id);
+        return userSubscriptionDAO.delete(userSubscription);
     }
 }

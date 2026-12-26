@@ -2,6 +2,7 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.Booking;
 import senla.internship.entity.BookingStatus;
@@ -20,7 +21,6 @@ import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.service.interfaces.IBookingService;
 
 import java.time.OffsetDateTime;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +60,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
+    @Transactional
     public long createBooking(CreateBookingInputDTO booking) {
         AppUser appUser = appUserDAO.findById(booking.appUserId())
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -89,6 +90,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
+    @Transactional
     public long updateBooking(long id, UpdateBookingInputDTO booking) {
         Booking entity = bookingDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено"));
@@ -102,9 +104,10 @@ public class BookingService implements IBookingService {
     }
 
     @Override
+    @Transactional
     public long deleteBooking(long id) {
-        bookingDAO.findById(id)
+        Booking booking = bookingDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено"));
-        return bookingDAO.delete(id);
+        return bookingDAO.delete(booking);
     }
 }

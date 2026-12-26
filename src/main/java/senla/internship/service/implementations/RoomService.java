@@ -2,6 +2,7 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.Room;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.RoomMapper;
@@ -42,11 +43,13 @@ public class RoomService implements IRoomService {
     }
 
     @Override
+    @Transactional
     public long createRoom(RoomInputDTO room) {
         return roomDAO.create(roomMapper.toEntity(room));
     }
 
     @Override
+    @Transactional
     public long updateRoom(long id, RoomInputDTO room) {
         Room entity = roomDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена"));
@@ -65,8 +68,9 @@ public class RoomService implements IRoomService {
     }
 
     @Override
+    @Transactional
     public long deleteRoom(long id) {
-        roomDAO.findById(id)
+        Room room = roomDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена"));
 
         for (BookingOutputDTO booking : bookingService.findAllBookings()) {
@@ -75,6 +79,6 @@ public class RoomService implements IRoomService {
             }
         }
 
-        return roomDAO.delete(id);
+        return roomDAO.delete(room);
     }
 }

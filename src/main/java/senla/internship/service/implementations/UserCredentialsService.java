@@ -2,6 +2,7 @@ package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.UserCredentials;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.UserCredentialsMapper;
@@ -44,11 +45,13 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
+    @Transactional
     public long createUserCredentials(UserCredentialsInputDTO userCredentials) {
         return userCredentialsDAO.create(userCredentialsMapper.toEntity(userCredentials));
     }
 
     @Override
+    @Transactional
     public long updateUserCredentials(long id, UserCredentialsInputDTO userCredentials) {
         UserCredentials entity = userCredentialsDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
@@ -60,8 +63,9 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
+    @Transactional
     public long deleteUserCredentials(long id) {
-        userCredentialsDAO.findById(id)
+        UserCredentials userCredentials = userCredentialsDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
 
         for (AppUserOutputDTO appUser : appUserService.findAllAppUsers()) {
@@ -70,6 +74,6 @@ public class UserCredentialsService implements IUserCredentialsService {
             }
         }
 
-        return userCredentialsDAO.delete(id);
+        return userCredentialsDAO.delete(userCredentials);
     }
 }
