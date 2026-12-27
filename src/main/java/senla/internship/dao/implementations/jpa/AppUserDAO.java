@@ -5,6 +5,8 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import senla.internship.dao.interfaces.IAppUserDAO;
 import senla.internship.entity.AppUser;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@Primary
 public class AppUserDAO extends AbstractDAO<AppUser> implements IAppUserDAO {
     public AppUserDAO() {
         super(AppUser.class);
@@ -23,9 +26,9 @@ public class AppUserDAO extends AbstractDAO<AppUser> implements IAppUserDAO {
     public Optional<AppUser> findByEmail(String email) {
         TypedQuery<AppUser> query = entityManager
                 .createQuery("SELECT a FROM AppUser a JOIN FETCH a.userCredentials" +
-                                     "WHERE a.email == :email AND a.deletedAt IS NULL", AppUser.class);
+                                     " WHERE a.email = :email AND a.deletedAt IS NULL", AppUser.class);
         query.setParameter("email", email);
-        return Optional.ofNullable(query.getSingleResult());
+        return query.getResultStream().findFirst();
     }
 
     public List<AppUser> findByFMLNames(String firstName, String middleName, String lastName) {

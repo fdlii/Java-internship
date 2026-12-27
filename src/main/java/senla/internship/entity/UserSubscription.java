@@ -13,7 +13,7 @@ import java.time.OffsetDateTime;
 @NamedEntityGraph(
         name = "Booking.withRefs",
         attributeNodes = {
-                @NamedAttributeNode("room"),
+                @NamedAttributeNode(value = "subscription"),
                 @NamedAttributeNode(value = "appUser")
         }
 )

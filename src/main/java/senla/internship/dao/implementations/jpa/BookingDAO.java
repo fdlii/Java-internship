@@ -5,6 +5,8 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import senla.internship.dao.interfaces.IBookingDAO;
 import senla.internship.entity.Booking;
@@ -15,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Repository
+@Primary
 public class BookingDAO extends AbstractDAO<Booking> implements IBookingDAO {
     public BookingDAO() {
         super(Booking.class);
