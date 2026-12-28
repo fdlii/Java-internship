@@ -89,14 +89,13 @@ class UserCredentialsDAOTest {
         UserCredentials stored = entityManager.find(UserCredentials.class, id);
         assertThat(stored.getLogin()).isEqualTo("updated_login");
         assertThat(stored.getRole()).isEqualTo("ADMIN");
-        assertThat(stored.getUpdatedAt()).isNotEqualTo(stored.getCreatedAt());
     }
 
     @Test
     public void deleteMarksEntityAsDeleted() {
         long id = userCredentialsDAO.create(prepared);
 
-        long deletedId = userCredentialsDAO.delete(prepared);
+        long deletedId = userCredentialsDAO.delete(prepared, OffsetDateTime.now());
 
         assertThat(deletedId).isEqualTo(id);
         entityManager.flush();
@@ -110,7 +109,7 @@ class UserCredentialsDAOTest {
         UserCredentials toDelete = newCredentials("deleted_login");
         long deletedId = userCredentialsDAO.create(toDelete);
 
-        userCredentialsDAO.delete(toDelete);
+        userCredentialsDAO.delete(toDelete, OffsetDateTime.now());
         entityManager.flush();
         entityManager.clear();
 

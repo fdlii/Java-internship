@@ -47,8 +47,8 @@ public abstract class MockAbstractDAO<T extends BaseEntity> implements IDAO<T> {
     }
 
     @Override
-    public long delete(T entity) {
-        db.get(entity.getId()).setDeletedAt(OffsetDateTime.now());
+    public long delete(T entity, OffsetDateTime deleteTime) {
+        db.get(entity.getId()).setDeletedAt(deleteTime);
         return entity.getId();
     }
 }

@@ -38,7 +38,7 @@ public abstract class AbstractDAO<T extends BaseEntity> implements IDAO<T> {
 
         cq.select(root)
                 .where(predicates.toArray(new Predicate[0]));
-        return entityManager.createQuery(cq).getResultStream().findFirst();
+        return Optional.ofNullable(entityManager.createQuery(cq).getSingleResultOrNull());
     }
 
     @Override
@@ -65,8 +65,8 @@ public abstract class AbstractDAO<T extends BaseEntity> implements IDAO<T> {
     }
 
     @Override
-    public long delete(T entity) {
-        entity.setDeletedAt(OffsetDateTime.now());
+    public long delete(T entity, OffsetDateTime deleteTime) {
+        entity.setDeletedAt(deleteTime);
         entityManager.merge(entity);
         return entity.getId();
     }

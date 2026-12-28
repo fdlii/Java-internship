@@ -1,5 +1,6 @@
 package senla.internship.dao.implementations.jpa;
 
+import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -13,6 +14,7 @@ import senla.internship.entity.Booking;
 import senla.internship.entity.Booking_;
 import senla.internship.entity.BookingStatus;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,5 +41,29 @@ public class BookingDAO extends AbstractDAO<Booking> implements IBookingDAO {
 
         TypedQuery<Booking> query = entityManager.createQuery(cq);
         return query.getResultList();
+    }
+
+    @Override
+    public void deleteByAppUserId(long id, OffsetDateTime deleteTime) {
+        String jpql = "UPDATE Booking b " +
+                      "SET b.deletedAt = :deleteTime " +
+                      "WHERE b.appUser.id = :appUserId " +
+                      "AND b.deletedAt IS NULL";
+        Query query = entityManager.createQuery(jpql);
+        query.setParameter("deleteTime", deleteTime);
+        query.setParameter("appUserId", id);
+        query.executeUpdate();
+    }
+
+    @Override
+    public void deleteByRoomId(long id, OffsetDateTime deleteTime) {
+        String jpql = "UPDATE Booking b " +
+                "SET b.deletedAt = :deleteTime " +
+                "WHERE b.room.id = :roomId " +
+                "AND b.deletedAt IS NULL";
+        Query query = entityManager.createQuery(jpql);
+        query.setParameter("deleteTime", deleteTime);
+        query.setParameter("roomId", id);
+        query.executeUpdate();
     }
 }

@@ -47,12 +47,14 @@ public class BookingService implements IBookingService {
     }
 
     @Override
+    @Transactional
     public BookingOutputDTO findBookingById(long id) {
         return bookingMapper.toOutputDTO(bookingDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено")));
     }
 
     @Override
+    @Transactional
     public List<BookingOutputDTO> findAllBookings() {
         return bookingDAO.findAll()
                 .stream()
@@ -109,6 +111,6 @@ public class BookingService implements IBookingService {
     public long deleteBooking(long id) {
         Booking booking = bookingDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Бронирование с идентификатором " + id + " не найдено"));
-        return bookingDAO.delete(booking);
+        return bookingDAO.delete(booking, OffsetDateTime.now());
     }
 }

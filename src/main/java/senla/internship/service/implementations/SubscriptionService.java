@@ -14,6 +14,7 @@ import senla.internship.dao.interfaces.ISubscriptionDAO;
 import senla.internship.service.interfaces.ISubscriptionService;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Service
@@ -69,12 +70,6 @@ public class SubscriptionService implements ISubscriptionService {
         Subscription subscription = subscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Подписка с идентификатором " + id + " не найдена"));
 
-        for (UserSubscriptionOutputDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
-            if (userSubscription.subscriptionResponseDTO().id() == id) {
-                userSubscriptionService.deleteUserSubscription(userSubscription.id());
-            }
-        }
-
-        return subscriptionDAO.delete(subscription);
+        return subscriptionDAO.delete(subscription, OffsetDateTime.now());
     }
 }

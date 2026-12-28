@@ -14,6 +14,7 @@ import senla.internship.dao.interfaces.IRoomDAO;
 import senla.internship.service.interfaces.IBookingService;
 import senla.internship.service.interfaces.IRoomService;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Service
@@ -74,12 +75,6 @@ public class RoomService implements IRoomService {
         Room room = roomDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Комната с идентификатором " + id + " не найдена"));
 
-        for (BookingOutputDTO booking : bookingService.findAllBookings()) {
-            if (booking.roomResponseDTO().id() == id) {
-                bookingService.deleteBooking(booking.id());
-            }
-        }
-
-        return roomDAO.delete(room);
+        return roomDAO.delete(room, OffsetDateTime.now());
     }
 }

@@ -1,6 +1,7 @@
 package senla.internship.dao.implementations.jpa;
 
 import jakarta.persistence.EntityGraph;
+import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -38,5 +39,29 @@ public class UserSubscriptionDAO extends AbstractDAO<UserSubscription> implement
         EntityGraph<?> graph = entityManager.getEntityGraph("Booking.withRefs");
         query.setHint("jakarta.persistence.fetchgraph", graph);
         return query.getResultList();
+    }
+
+    @Override
+    public void deleteByAppUserId(long id, OffsetDateTime deleteTime) {
+        String jpql = "UPDATE UserSubscription u " +
+                "SET u.deletedAt = :deleteTime " +
+                "WHERE u.appUser.id = :appUserId " +
+                "AND u.deletedAt IS NULL";
+        Query query = entityManager.createQuery(jpql);
+        query.setParameter("deleteTime", deleteTime);
+        query.setParameter("appUserId", id);
+        query.executeUpdate();
+    }
+
+    @Override
+    public void deleteBySubscriptionId(long id, OffsetDateTime deleteTime) {
+        String jpql = "UPDATE UserSubscription u " +
+                "SET u.deletedAt = :deleteTime " +
+                "WHERE u.subscription.id = :subscriptionId " +
+                "AND u.deletedAt IS NULL";
+        Query query = entityManager.createQuery(jpql);
+        query.setParameter("deleteTime", deleteTime);
+        query.setParameter("subscriptionId", id);
+        query.executeUpdate();
     }
 }

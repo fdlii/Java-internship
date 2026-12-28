@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 @NoArgsConstructor
 @Getter
@@ -30,6 +31,9 @@ public class AppUser extends BaseEntity {
 
     @Column(name = "phone")
     private String phone;
+
+    @OneToMany(mappedBy = "appUser", fetch = FetchType.LAZY)
+    List<Booking> bookings;
 
     public AppUser(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,
                    OffsetDateTime deletedAt, UserCredentials userCredentials,

@@ -55,7 +55,7 @@ class AppUserDAOTest {
     @Test
     public void findByEmailDoesNotFindDeletedUser() {
         AppUser ivan = createUser("Иван", "Иванович", "Тестов", "ivan@example.com");
-        appUserDAO.delete(ivan);
+        appUserDAO.delete(ivan, OffsetDateTime.now());
         entityManager.flush();
         entityManager.clear();
 
@@ -100,7 +100,7 @@ class AppUserDAOTest {
     @Test
     public void findByFMLNamesDoesNotFindDeletedUser() {
         AppUser ivan = createUser("Иван", "Иванович", "Тестов", "ivan@example.com");
-        appUserDAO.delete(ivan);
+        appUserDAO.delete(ivan, OffsetDateTime.now());
         entityManager.flush();
         entityManager.clear();
 

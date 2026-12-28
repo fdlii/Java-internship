@@ -1,17 +1,22 @@
 package senla.internship.dao.implementations.jpa;
 
+import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import senla.internship.dao.interfaces.IAppUserDAO;
+import senla.internship.dao.interfaces.IBookingDAO;
+import senla.internship.dao.interfaces.IUserSubscriptionDAO;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.AppUser_;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,8 +24,14 @@ import java.util.Optional;
 @Repository
 @Primary
 public class AppUserDAO extends AbstractDAO<AppUser> implements IAppUserDAO {
-    public AppUserDAO() {
+    private final IUserSubscriptionDAO userSubscriptionDAO;
+    private final IBookingDAO bookingDAO;
+
+    @Autowired
+    public AppUserDAO(IUserSubscriptionDAO userSubscriptionDAO, IBookingDAO bookingDAO) {
         super(AppUser.class);
+        this.userSubscriptionDAO = userSubscriptionDAO;
+        this.bookingDAO = bookingDAO;
     }
 
     public Optional<AppUser> findByEmail(String email) {
@@ -28,7 +39,7 @@ public class AppUserDAO extends AbstractDAO<AppUser> implements IAppUserDAO {
                 .createQuery("SELECT a FROM AppUser a JOIN FETCH a.userCredentials" +
                                      " WHERE a.email = :email AND a.deletedAt IS NULL", AppUser.class);
         query.setParameter("email", email);
-        return query.getResultStream().findFirst();
+        return Optional.ofNullable(query.getSingleResultOrNull());
     }
 
     public List<AppUser> findByFMLNames(String firstName, String middleName, String lastName) {
@@ -53,5 +64,24 @@ public class AppUserDAO extends AbstractDAO<AppUser> implements IAppUserDAO {
 
         TypedQuery<AppUser> query = entityManager.createQuery(cq);
         return query.getResultList();
+    }
+
+    @Override
+    public long delete(AppUser appUser, OffsetDateTime deleteTime) {
+        bookingDAO.deleteByAppUserId(appUser.getId(), deleteTime);
+        userSubscriptionDAO.deleteByAppUserId(appUser.getId(), deleteTime);
+        return super.delete(appUser, deleteTime);
+    }
+
+    @Override
+    public void deleteByUserCredentialsId(long id, OffsetDateTime deleteTime) {
+        String jpql = "SELECT a FROM AppUser a " +
+                      "WHERE a.userCredentials.id = :userCredentialsId AND a.deletedAt IS NULL";
+        TypedQuery<AppUser> query = entityManager.createQuery(jpql, AppUser.class);
+        query.setParameter("userCredentialsId", id);
+        AppUser appUser = query.getSingleResultOrNull();
+        if (appUser != null) {
+            delete(appUser, deleteTime);
+        }
     }
 }

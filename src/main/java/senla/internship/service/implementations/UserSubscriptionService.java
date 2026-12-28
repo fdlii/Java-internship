@@ -39,6 +39,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
+    @Transactional
     public UserSubscriptionOutputDTO findUserSubscriptionById(long id) {
         return userSubscriptionMapper.toOutputDTO(userSubscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -46,6 +47,7 @@ public class UserSubscriptionService implements IUserSubscriptionService {
     }
 
     @Override
+    @Transactional
     public List<UserSubscriptionOutputDTO> findAllUserSubscriptions() {
         return userSubscriptionDAO.findAll()
                 .stream()
@@ -93,6 +95,6 @@ public class UserSubscriptionService implements IUserSubscriptionService {
         UserSubscription userSubscription = userSubscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Подписка пользователя с идентификатором " + id + " не найдена"));
-        return userSubscriptionDAO.delete(userSubscription);
+        return userSubscriptionDAO.delete(userSubscription, OffsetDateTime.now());
     }
 }
