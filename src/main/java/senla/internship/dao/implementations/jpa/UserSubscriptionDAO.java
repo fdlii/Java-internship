@@ -10,6 +10,7 @@ import jakarta.persistence.criteria.Root;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 import senla.internship.dao.interfaces.IUserSubscriptionDAO;
+import senla.internship.entity.Booking_;
 import senla.internship.entity.UserSubscription;
 import senla.internship.entity.UserSubscription_;
 
@@ -31,6 +32,7 @@ public class UserSubscriptionDAO extends AbstractDAO<UserSubscription> implement
 
         List<Predicate> where = new ArrayList<>();
         where.add(cb.greaterThan(root.get(UserSubscription_.startsAt), OffsetDateTime.now().minusMonths(1)));
+        where.add(cb.isNull(root.get(UserSubscription_.deletedAt)));
 
         cq.select(root)
                 .where(where.toArray(new Predicate[0]));
