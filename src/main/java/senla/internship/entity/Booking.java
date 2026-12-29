@@ -1,20 +1,39 @@
 package senla.internship.entity;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.OffsetDateTime;
-import java.time.ZonedDateTime;
 
 @NoArgsConstructor
 @Getter
 @Setter
-public class Booking extends Entity {
+@Entity
+@Table(name = "booking")
+public class Booking extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
     private AppUser appUser;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "room_id")
     private Room room;
+
+    @Column(name = "start_at")
     private OffsetDateTime startAt;
+
+    @Column(name = "end_at")
     private OffsetDateTime endAt;
+
+    @Column(name = "status")
+    @Enumerated(value = EnumType.STRING)
     private BookingStatus status;
+
+    @Column(name = "capacity")
     private short capacity;
+
+    @Column(name = "final_cost")
     private double finalCost;
 
     public Booking(long id, OffsetDateTime createdAt, OffsetDateTime updatedAt,

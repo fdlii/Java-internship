@@ -1,10 +1,10 @@
-package senla.internship.dao.implementations;
+package senla.internship.dao.implementations.mock;
 
 import org.springframework.stereotype.Repository;
 import senla.internship.dao.interfaces.IUserCredentialsDAO;
 import senla.internship.entity.UserCredentials;
 
 @Repository
-public class MockUserCredentialsDAO extends DAO<UserCredentials> implements IUserCredentialsDAO {
+public class MockUserCredentialsDAO extends MockAbstractDAO<UserCredentials> implements IUserCredentialsDAO {
 
 }

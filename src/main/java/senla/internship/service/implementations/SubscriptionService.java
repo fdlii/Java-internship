@@ -1,7 +1,9 @@
 package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.Subscription;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.SubscriptionMapper;
@@ -12,6 +14,7 @@ import senla.internship.dao.interfaces.ISubscriptionDAO;
 import senla.internship.service.interfaces.ISubscriptionService;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Service
@@ -44,11 +47,13 @@ public class SubscriptionService implements ISubscriptionService {
     }
 
     @Override
+    @Transactional
     public long createSubscription(SubscriptionInputDTO subscription) {
         return subscriptionDAO.create(subscriptionMapper.toEntity(subscription));
     }
 
     @Override
+    @Transactional
     public long updateSubscription(long id, SubscriptionInputDTO subscription) {
         Subscription entity = subscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Подписка с идентификатором " + id + " не найдена"));
@@ -60,16 +65,11 @@ public class SubscriptionService implements ISubscriptionService {
     }
 
     @Override
+    @Transactional
     public long deleteSubscription(long id) {
-        subscriptionDAO.findById(id)
+        Subscription subscription = subscriptionDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Подписка с идентификатором " + id + " не найдена"));
 
-        for (UserSubscriptionOutputDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
-            if (userSubscription.subscriptionResponseDTO().id() == id) {
-                userSubscriptionService.deleteUserSubscription(userSubscription.id());
-            }
-        }
-
-        return subscriptionDAO.delete(id);
+        return subscriptionDAO.delete(subscription, OffsetDateTime.now());
     }
 }

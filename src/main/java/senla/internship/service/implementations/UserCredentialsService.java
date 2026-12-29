@@ -1,7 +1,9 @@
 package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.UserCredentials;
 import senla.internship.exception.EntityNotFoundException;
 import senla.internship.mapper.UserCredentialsMapper;
@@ -12,6 +14,7 @@ import senla.internship.dao.interfaces.IUserCredentialsDAO;
 import senla.internship.service.interfaces.IAppUserService;
 import senla.internship.service.interfaces.IUserCredentialsService;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Service
@@ -44,11 +47,13 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
+    @Transactional
     public long createUserCredentials(UserCredentialsInputDTO userCredentials) {
         return userCredentialsDAO.create(userCredentialsMapper.toEntity(userCredentials));
     }
 
     @Override
+    @Transactional
     public long updateUserCredentials(long id, UserCredentialsInputDTO userCredentials) {
         UserCredentials entity = userCredentialsDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
@@ -60,16 +65,11 @@ public class UserCredentialsService implements IUserCredentialsService {
     }
 
     @Override
+    @Transactional
     public long deleteUserCredentials(long id) {
-        userCredentialsDAO.findById(id)
+        UserCredentials userCredentials = userCredentialsDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Учётные данные с идентификатором " + id + " не найдены"));
 
-        for (AppUserOutputDTO appUser : appUserService.findAllAppUsers()) {
-            if (appUser.userCredentialsDTO().id() == id) {
-                appUserService.deleteAppUser(appUser.id());
-            }
-        }
-
-        return userCredentialsDAO.delete(id);
+        return userCredentialsDAO.delete(userCredentials, OffsetDateTime.now());
     }
 }

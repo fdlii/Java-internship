@@ -1,7 +1,9 @@
 package senla.internship.service.implementations;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import senla.internship.entity.AppUser;
 import senla.internship.entity.UserCredentials;
 import senla.internship.exception.EntityNotFoundException;
@@ -16,6 +18,7 @@ import senla.internship.service.interfaces.IAppUserService;
 import senla.internship.service.interfaces.IBookingService;
 import senla.internship.service.interfaces.IUserSubscriptionService;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Service
@@ -40,12 +43,14 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
+    @Transactional
     public AppUserOutputDTO findAppUserById(long id) {
         return appUserMapper.toOutputDTO(appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден")));
     }
 
     @Override
+    @Transactional
     public List<AppUserOutputDTO> findAllAppUsers() {
         return appUserDAO.findAll()
                 .stream()
@@ -54,6 +59,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
+    @Transactional
     public long createAppUser(AppUserInputDTO appUser) {
         UserCredentials userCredentials = userCredentialsDAO.findById(appUser.userCredentialsId())
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -63,6 +69,7 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
+    @Transactional
     public long updateAppUser(long id, AppUserInputDTO appUser) {
         AppUser entity = appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
@@ -76,22 +83,11 @@ public class AppUserService implements IAppUserService {
     }
 
     @Override
+    @Transactional
     public long deleteAppUser(long id) {
-        appUserDAO.findById(id)
+        AppUser appUser = appUserDAO.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Пользователь с идентификатором " + id + " не найден"));
 
-        for (UserSubscriptionOutputDTO userSubscription : userSubscriptionService.findAllUserSubscriptions()) {
-            if (userSubscription.appUserResponseDTO().id() == id) {
-                userSubscriptionService.deleteUserSubscription(userSubscription.id());
-            }
-        }
-
-        for (BookingOutputDTO booking : bookingService.findAllBookings()) {
-            if (booking.appUserResponseDTO().id() == id) {
-                bookingService.deleteBooking(booking.id());
-            }
-        }
-
-        return appUserDAO.delete(id);
+        return appUserDAO.delete(appUser, OffsetDateTime.now());
     }
 }

@@ -1,17 +1,16 @@
-package senla.internship.dao.implementations;
+package senla.internship.dao.implementations.mock;
 
-import senla.internship.entity.Entity;
+import senla.internship.entity.BaseEntity;
 import senla.internship.dao.interfaces.IDAO;
 
 import java.time.OffsetDateTime;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-public abstract class DAO<T extends Entity> implements IDAO<T> {
+public abstract class MockAbstractDAO<T extends BaseEntity> implements IDAO<T> {
     private final AtomicLong counter = new AtomicLong(1);
     private final Map<Long, T> db = new ConcurrentHashMap<>();
 
@@ -48,8 +47,8 @@ public abstract class DAO<T extends Entity> implements IDAO<T> {
     }
 
     @Override
-    public long delete(long id) {
-        db.get(id).setDeletedAt(OffsetDateTime.now());
-        return id;
+    public long delete(T entity, OffsetDateTime deleteTime) {
+        db.get(entity.getId()).setDeletedAt(deleteTime);
+        return entity.getId();
     }
 }
